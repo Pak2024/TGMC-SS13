@@ -20,6 +20,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	aim_slowdown = 1
 	gun_skill_category = SKILL_RIFLES
 	wield_delay = 1.2 SECONDS
+	aim_time = 0.7
 
 //Pow! Headshot
 
@@ -66,6 +67,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	recoil = 2
 	scatter = 0
 	movement_acc_penalty_mult = 8
+	shell_speed_mod = 2
 
 	placed_overlay_iconstate = "antimat"
 	var/targetmarker_on = FALSE
@@ -157,7 +159,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	if(laser_target && !line_of_sight(user, laser_target, 24))
 		laser_off()
 		to_chat(user, span_danger("You lose sight of your target!"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 
 /obj/item/weapon/gun/rifle/sniper/antimaterial/zoom(mob/living/user, tileoffset = 11, viewsize = 12) //tileoffset is client view offset in the direction the user is facing. viewsize is how far out this thing zooms. 7 is normal view
 	. = ..()
@@ -192,22 +194,22 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	if(user?.client)
 		user.client.click_intercept = src
 		to_chat(user, span_notice("<b>You activate your target marker and take careful aim.</b>"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 	return TRUE
 
 
 /obj/item/weapon/gun/rifle/sniper/antimaterial/proc/laser_off(mob/user)
 	SIGNAL_HANDLER
+	STOP_PROCESSING(SSobj, src)
 	if(laser_target)
 		deactivate_laser_target()
 		accuracy_mult -= 0.50 //We lose a big accuracy bonus vs the now unlasered target
-		STOP_PROCESSING(SSobj, src)
-		targetmarker_on = FALSE
+	targetmarker_on = FALSE
 	targetmarker_primed = FALSE
 	if(user?.client)
 		user.client.click_intercept = null
 		to_chat(user, span_notice("<b>You deactivate your target marker.</b>"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 	return TRUE
 
 
@@ -529,7 +531,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 
 	gun_firemode_list = list(GUN_FIREMODE_AUTOMATIC)
 	//actions_types = list(/datum/action/item_action/aim_mode) // RUTGMC DELETION
-	aim_fire_delay = 0.1 SECONDS
+	aim_fire_delay = 0.15 SECONDS
 	aim_speed_modifier = 0.1
 
 	gun_features_flags = GUN_AMMO_COUNTER
@@ -551,9 +553,14 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 /obj/item/weapon/gun/rifle/pepperball/pepperball_mini
 	name = "mini pepperball gun"
 	desc = "An attachable version of the PB-12 pepperball gun. It has a smaller magazine size and has a slower rate of fire."
+	icon = 'icons/obj/items/attachments/attachments.dmi'
 	icon_state = "pepperball_mini"
+	worn_icon_list = list(
+		slot_l_hand_str = 'icons/mob/inhands/items_lefthand_1.dmi',
+		slot_r_hand_str = 'icons/mob/inhands/items_righthand_1.dmi',
+	)
 	slot = ATTACHMENT_SLOT_UNDER
-	max_shells = 20
+	max_shells = 40
 	default_ammo_type = /obj/item/ammo_magazine/rifle/pepperball/pepperball_mini
 	allowed_ammo_types = list(/obj/item/ammo_magazine/rifle/pepperball/pepperball_mini)
 	force = 5

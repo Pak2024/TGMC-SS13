@@ -218,6 +218,11 @@ Administrative related.
 	config_entry_value = 15
 	min_val = 0
 
+/// Max lines retained per STUI log tab (System Tabbed User Interface).
+/datum/config_entry/number/STUI_length
+	config_entry_value = 150
+	min_val = 10
+
 /datum/config_entry/number/afk_period	//time in ds until a player is considered inactive
 	config_entry_value = 3000
 	integer = FALSE
@@ -324,20 +329,6 @@ Master controller and performance related.
 		world.sleep_offline = !config_entry_value
 
 /datum/config_entry/flag/tickcomp
-
-/*
-System command that invokes yt-dlp, used by Play Internet Sound.
-You can install yt-dlp with
-"pip install yt-dlp" if you have pip installed
-from https://github.com/yt-dlp/yt-dlp/releases
-or your package manager
-The default value assumes yt-dlp is in your system PATH
-*/
-/datum/config_entry/string/invoke_yt_dlp
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
-
-/datum/config_entry/string/invoke_youtubedl
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/cobalt_base_api
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
@@ -493,16 +484,8 @@ This maintains a list of ip addresses that are able to bypass topic filtering.
 /datum/config_entry/number/tgui_max_chunk_count
 	default = 32
 
-// DISCORD ROLE STUFFS
+/datum/config_entry/string/KAIN_API_URL
 
-/datum/config_entry/string/discord_token
+/datum/config_entry/string/KAIN_API_TOKEN
 
-//yes ID is a number but config is a string
-
-/datum/config_entry/string/discord_guildid
-
-/datum/config_entry/string/discord_boosty_roleid_tier_1
-
-/datum/config_entry/string/discord_boosty_roleid_tier_2
-
-/datum/config_entry/string/discord_boosty_roleid_tier_3
+/datum/config_entry/string/discord_bot_url

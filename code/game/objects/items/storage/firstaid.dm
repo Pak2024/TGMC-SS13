@@ -8,6 +8,7 @@
 	)
 	icon_state = "firstaid"
 	base_icon_state = "firstaid"
+	storage_type = /datum/storage/firstaid
 	w_class = WEIGHT_CLASS_BULKY
 	throw_speed = 2
 	throw_range = 8
@@ -317,7 +318,7 @@
 	if(!description_overlay)
 		return
 	var/mutable_appearance/desc = mutable_appearance('icons/misc/12x12.dmi')
-	desc.pixel_x = 16
+	desc.pixel_w = 16
 	desc.maptext = MAPTEXT(description_overlay)
 	desc.maptext_width = 16
 	. += desc
@@ -626,6 +627,7 @@
 	icon = 'icons/obj/items/storage/firstaid.dmi'
 	volume = 30
 	reagent_flags = null
+	greyscale_config = null
 
 /obj/item/reagent_containers/hypospray/autoinjector/pen/tramadol
 	name = "Tramadol pen"
