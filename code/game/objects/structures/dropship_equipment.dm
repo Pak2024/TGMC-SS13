@@ -380,7 +380,7 @@
 	/// Whether the system is currently enabled to activate on landing or not
 	var/enabled = TRUE
 	/// What type of smoke to use
-	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet_type
+	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet_type = /obj/item/explosive/grenade/smokebomb/drain/pellet
 	/// Cooldown for emitting smoke
 	var/cooldown_length = 10 MINUTES
 	COOLDOWN_DECLARE(use_cooldown)
@@ -430,11 +430,11 @@
 		return
 	if(!COOLDOWN_FINISHED(src, use_cooldown))
 		console.say("Emitter system recharging. Unable to deploy smoke.")
-		playsound(console, 'sound/machines/buzz-sigh.ogg', 25)
+		playsound(console, 'sound/machines/buzz-sigh.ogg', 25, FALSE, MEDIUM_SOUND_RANGE)
 		return
 
-	pellet_type = new(landing_spot)
-	pellet_type.activate()
+	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet = new pellet_type(landing_spot)
+	pellet.activate()
 
 	COOLDOWN_START(src, use_cooldown, cooldown_length)
 	update_appearance()
@@ -912,7 +912,7 @@
 	icon = 'icons/obj/structures/mainship_props64.dmi'
 	firing_sound = 'sound/weapons/gunship_laser.ogg'
 	firing_delay = 50 //5 seconds
-	point_cost = 750
+	point_cost = 500
 	dropship_equipment_flags = USES_AMMO|IS_WEAPON|IS_INTERACTABLE
 	ammo_type_used = CAS_LASER_BATTERY
 

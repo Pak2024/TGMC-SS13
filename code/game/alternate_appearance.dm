@@ -1,12 +1,21 @@
 GLOBAL_LIST_EMPTY(active_alternate_appearances)
 
-/atom/proc/remove_alt_appearance(key)
-	if(alternate_appearances)
-		for(var/K in alternate_appearances)
-			var/datum/atom_hud/alternate_appearance/AA = alternate_appearances[K]
-			if(AA.appearance_key == key)
-				AA.remove_from_hud(src)
-				break
+/**
+* Removes an alternate appearance from src
+* By default, will qdel the AA if if it no longer being displayed by any atoms
+*/
+/atom/proc/remove_alt_appearance(key, destroy_on_remove = TRUE)
+	if(!alternate_appearances)
+		return
+	for(var/K in alternate_appearances)
+		var/datum/atom_hud/alternate_appearance/AA = LAZYACCESS(alternate_appearances, K)
+		if(AA?.appearance_key != key)
+			continue
+
+		AA.remove_from_hud(src)
+		if(destroy_on_remove && !length(AA.hudatoms))
+			qdel(AA)
+		break
 
 /atom/proc/add_alt_appearance(type, key, ...)
 	if(!type || !key)
@@ -27,6 +36,8 @@ GLOBAL_LIST_EMPTY(active_alternate_appearances)
 	GLOB.active_alternate_appearances += src
 	appearance_key = key
 
+	//currently this excludes mobs without players when the AA is created, but all mobs created after the AA will have it applied
+	//This means if a player enters a preexisting mob, they won't see the AA
 	for(var/mob AS in GLOB.player_list)
 		if(mobShouldSee(mob))
 			add_hud_to(mob)
@@ -49,6 +60,8 @@ GLOBAL_LIST_EMPTY(active_alternate_appearances)
 		A.alternate_appearances[appearance_key] = src
 
 /datum/atom_hud/alternate_appearance/remove_from_hud(atom/A)
+	if(!(A in hudatoms))
+		return FALSE
 	. = ..()
 	if(.)
 		LAZYREMOVE(A.alternate_appearances, appearance_key)
@@ -95,8 +108,10 @@ GLOBAL_LIST_EMPTY(active_alternate_appearances)
 
 /datum/atom_hud/alternate_appearance/basic/remove_from_hud(atom/A)
 	. = ..()
+	if(!.)
+		return
 	A.hud_list -= appearance_key
-	if(. && !QDELETED(src))
+	if(!length(hudatoms) && !QDELETED(src))
 		qdel(src)
 
 /datum/atom_hud/alternate_appearance/basic/copy_overlays(atom/other, cut_old)

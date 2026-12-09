@@ -24,7 +24,7 @@
 	penetration = 15 //So it can actually hurt something.
 	additional_xeno_penetration = 7.5
 	damage_falloff = 1.5
-	matter_cost = 0
+	matter_cost = 2
 
 /datum/ammo/bullet/pistol/tranq
 	name = "tranq bullet"
@@ -52,6 +52,7 @@
 
 /datum/ammo/bullet/pistol/ap
 	name = "armor-piercing pistol bullet"
+	icon_state = "bullet_green"
 	hud_state = "pistol_ap"
 	damage = 15
 	penetration = 12.5
@@ -61,6 +62,7 @@
 
 /datum/ammo/bullet/pistol/ap/smart
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_IFF
+	matter_cost = 6
 
 /datum/ammo/bullet/pistol/heavy
 	name = "heavy pistol bullet"
@@ -73,6 +75,7 @@
 
 /datum/ammo/bullet/pistol/superheavy
 	name = "high impact pistol bullet"
+	icon_state = "bullet_large"
 	hud_state = "pistol_superheavy"
 	damage = 45
 	penetration = 15
@@ -93,6 +96,7 @@
 
 /datum/ammo/bullet/pistol/incendiary
 	name = "incendiary pistol bullet"
+	icon_state = "bullet_red"
 	hud_state = "pistol_fire"
 	damage_type = BURN
 	shrapnel_chance = 0

@@ -6,6 +6,7 @@
 /datum/ammo/bullet/shotgun/slug
 	name = "shotgun slug"
 	handful_icon_state = "shotgun slug"
+	icon_state = "bullet_large_green"
 	hud_state = "shotgun_slug"
 	ammo_behavior_flags = AMMO_BALLISTIC
 	shell_speed = 3
@@ -34,6 +35,7 @@
 /datum/ammo/bullet/shotgun/incendiary
 	name = "incendiary slug"
 	handful_icon_state = "incendiary slug"
+	icon_state = "bullet_large_red"
 	hud_state = "shotgun_fire"
 	damage_type = BRUTE
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_INCENDIARY
@@ -95,7 +97,7 @@
 	damage_falloff = 4
 
 /datum/ammo/bullet/shotgun/buckshot/on_hit_mob(mob/target_mob,atom/movable/projectile/proj)
-	staggerstun(target_mob, proj, paralyze = 2 SECONDS, stagger = 2 SECONDS, knockback = 2, slowdown = 0.5, max_range = 3)
+	staggerstun(target_mob, proj, paralyze = 2 SECONDS, stagger = 2 SECONDS, knockback = 2, slowdown = 0.5, max_range = 2)
 
 /datum/ammo/bullet/hefa_buckshot
 	name = "hefa fragment"
@@ -122,6 +124,9 @@
 	max_range = 10
 	damage = 40
 	damage_falloff = 4
+
+/datum/ammo/bullet/shotgun/spread/on_hit_mob(mob/target_mob,atom/movable/projectile/proj)
+	staggerstun(target_mob, proj, paralyze = 2 SECONDS, stagger = 2 SECONDS, knockback = 2, slowdown = 0.5, max_range = 2)
 
 /datum/ammo/bullet/shotgun/frag
 	name = "shotgun explosive shell"
@@ -195,6 +200,7 @@
 /datum/ammo/bullet/shotgun/barrikada_slug
 	name = "heavy metal slug"
 	handful_icon_state = "heavy_shotgun_barrikada"
+	icon_state = "bullet_large_green"
 	hud_state = "shotgun_slug"
 	ammo_behavior_flags = AMMO_BALLISTIC
 	shell_speed = 4
@@ -237,6 +243,7 @@
 /datum/ammo/bullet/shotgun/sx16_slug
 	name = "shotgun slug"
 	handful_icon_state = "shotgun slug"
+	icon_state = "bullet_large_green"
 	hud_state = "shotgun_slug"
 	shell_speed = 3
 	max_range = 15
@@ -269,6 +276,7 @@
 /datum/ammo/bullet/shotgun/sh15_slug
 	name = "shotgun slug"
 	handful_icon_state = "shotgun slug"
+	icon_state = "bullet_large_green"
 	hud_state = "shotgun_slug"
 	ammo_behavior_flags = AMMO_BALLISTIC
 	shell_speed = 3
@@ -276,6 +284,7 @@
 	damage = 60
 	penetration = 30
 	additional_xeno_penetration = 5
+	matter_cost = 10
 
 /datum/ammo/bullet/shotgun/sh15_slug/on_hit_mob(mob/target_mob, atom/movable/projectile/proj)
 	staggerstun(target_mob, proj, slowdown = 2, knockback = 1)
@@ -301,7 +310,7 @@
 /datum/ammo/bullet/shotgun/mbx900_sabot
 	name = "light shotgun sabot shell"
 	handful_icon_state = "light shotgun sabot shell"
-	icon_state = "shotgun_slug"
+	icon_state = "bullet_green"
 	hud_state = "shotgun_sabot"
 	ammo_behavior_flags = AMMO_BALLISTIC
 	shell_speed = 5
@@ -313,7 +322,7 @@
 /datum/ammo/bullet/shotgun/mbx900_tracker
 	name = "light shotgun tracker round"
 	handful_icon_state = "light shotgun tracker round"
-	icon_state = "shotgun_slug"
+	icon_state = "blue_bullet"
 	hud_state = "shotgun_tracker"
 	shell_speed = 4
 	max_range = 30
@@ -326,7 +335,7 @@
 /datum/ammo/bullet/shotgun/tracker
 	name = "shotgun tracker shell"
 	handful_icon_state = "shotgun tracker shell"
-	icon_state = "shotgun_slug"
+	icon_state = "blue_bullet"
 	hud_state = "shotgun_tracker"
 	shell_speed = 4
 	max_range = 30

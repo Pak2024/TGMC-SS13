@@ -11,7 +11,6 @@
  * @license MIT
  */
 
-import { perf } from 'common/perf';
 import { createAction } from 'common/redux';
 import { BooleanLike } from 'tgui-core/react';
 
@@ -29,7 +28,7 @@ export const setGlobalStore = (store) => {
 };
 
 export const backendUpdate = createAction('backend/update');
-export const backendSetSharedState = createAction('backend/setSharedState');
+const backendSetLocalState = createAction('backend/setLocalState');
 export const backendSuspendStart = createAction('backend/suspendStart');
 export const backendCreatePayloadQueue = createAction(
   'backend/createPayloadQueue',
@@ -53,9 +52,10 @@ const initialState = {
   config: {},
   data: {},
   shared: {},
+  local: {},
   outgoingPayloadQueues: {} as Record<string, string[]>,
   // Start as suspended
-  suspended: Date.now(),
+  suspended: Date.now() as number | false,
   suspending: false,
 };
 
@@ -74,16 +74,19 @@ export const backendReducer = (state = initialState, action) => {
       ...payload.static_data,
       ...payload.data,
     };
-    // Merge shared states
-    const shared = { ...state.shared };
+    // The server sends a complete snapshot when it includes shared state.
+    const shared = payload.shared ? {} : state.shared;
     if (payload.shared) {
-      for (let key of Object.keys(payload.shared)) {
-        const value = payload.shared[key];
-        if (value === '') {
-          shared[key] = undefined;
-        } else {
-          shared[key] = JSON.parse(value);
+      for (const key of Object.keys(payload.shared)) {
+        if (
+          key === '__proto__' ||
+          key === 'constructor' ||
+          key === 'prototype'
+        ) {
+          continue;
         }
+        const value = payload.shared[key];
+        shared[key] = value === '' ? undefined : JSON.parse(value);
       }
     }
     // Return new state
@@ -92,19 +95,13 @@ export const backendReducer = (state = initialState, action) => {
       config,
       data,
       shared,
-      suspended: false,
+      suspended: false as const,
     };
   }
 
-  if (type === 'backend/setSharedState') {
+  if (type === 'backend/setLocalState') {
     const { key, nextState } = payload;
-    return {
-      ...state,
-      shared: {
-        ...state.shared,
-        [key]: nextState,
-      },
-    };
+    return { ...state, local: { ...state.local, [key]: nextState } };
   }
 
   if (type === 'backend/suspendStart') {
@@ -120,6 +117,7 @@ export const backendReducer = (state = initialState, action) => {
       ...state,
       data: {},
       shared: {},
+      local: {},
       config: {
         ...state.config,
         title: '',
@@ -146,6 +144,9 @@ export const backendReducer = (state = initialState, action) => {
     const { id } = payload;
     const { outgoingPayloadQueues } = state;
     const { [id]: targetQueue, ...otherQueues } = outgoingPayloadQueues;
+    if (!Array.isArray(targetQueue)) {
+      return state;
+    }
     const [_, ...rest] = targetQueue;
     return {
       ...state,
@@ -222,26 +223,6 @@ export const backendMiddleware = (store) => {
       resumeRenderer();
       // Setup drag
       setupDrag();
-      // We schedule this for the next tick here because resizing and unhiding
-      // during the same tick will flash with a white background.
-      setTimeout(() => {
-        perf.mark('resume/start');
-        // Doublecheck if we are not re-suspended.
-        const { suspended } = selectBackend(store.getState());
-        if (suspended) {
-          return;
-        }
-        Byond.winset(Byond.windowId, {
-          'is-visible': true,
-        });
-        perf.mark('resume/finish');
-        if (process.env.NODE_ENV !== 'production') {
-          logger.log(
-            'visible in',
-            perf.measure('render/finish', 'resume/finish'),
-          );
-        }
-      });
     }
 
     if (type === 'oversizePayloadResponse') {
@@ -254,13 +235,20 @@ export const backendMiddleware = (store) => {
     }
 
     if (type === 'acknowlegePayloadChunk') {
-      store.dispatch(backendDequeuePayloadQueue(payload));
-      store.dispatch(nextPayloadChunk(payload));
+      if (payload.allow === false) {
+        store.dispatch(backendRemovePayloadQueue(payload));
+      } else {
+        store.dispatch(backendDequeuePayloadQueue(payload));
+        store.dispatch(nextPayloadChunk(payload));
+      }
     }
 
     if (type === 'nextPayloadChunk') {
       const { id } = payload;
-      const chunk = outgoingPayloadQueues[id][0];
+      const chunk = outgoingPayloadQueues[id]?.[0];
+      if (!chunk) {
+        return;
+      }
       Byond.sendMessage('payloadChunk', {
         id,
         chunk,
@@ -440,18 +428,16 @@ export const useLocalState = <T>(
   initialState: T,
 ): StateWithSetter<T> => {
   const state = globalStore?.getState()?.backend;
-  const sharedStates = state?.shared ?? {};
-  const sharedState = key in sharedStates ? sharedStates[key] : initialState;
+  const localStates = state?.local ?? {};
+  const localState = key in localStates ? localStates[key] : initialState;
   return [
-    sharedState,
+    localState,
     (nextState) => {
       globalStore.dispatch(
-        backendSetSharedState({
+        backendSetLocalState({
           key,
           nextState:
-            typeof nextState === 'function'
-              ? nextState(sharedState)
-              : nextState,
+            typeof nextState === 'function' ? nextState(localState) : nextState,
         }),
       );
     },

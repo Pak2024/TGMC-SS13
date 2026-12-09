@@ -31,8 +31,9 @@
 	animate_movement = NO_STEPS
 	light_system = MOVABLE_LIGHT
 	light_range = 1.5
-	light_power = 2
+	light_power = 1
 	light_color = COLOR_VERY_SOFT_YELLOW
+	appearance_flags = KEEP_TOGETHER
 
 	///Any special effects applied to this projectile
 	var/projectile_behavior_flags = NONE
@@ -347,10 +348,15 @@
 		if(ammo.bullet_color)
 			set_light_color(ammo.bullet_color)
 			set_light_on(TRUE)
+			update_appearance(UPDATE_OVERLAYS)
 	else
 		alpha = 64
 
 	START_PROCESSING(SSprojectiles, src) //If no hits on the first moves, enter the processing queue for next.
+
+/obj/projectile/update_overlays()
+	. = ..()
+	. += emissive_appearance(icon, icon_state, src, layer, reset_transform = FALSE)
 
 /atom/movable/projectile/process()
 	if(QDELETED(src))
@@ -653,8 +659,11 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 		return FALSE
 	if(src == proj.original_target) //clicking on the structure itself hits the structure
 		return TRUE
-	if((allow_pass_flags & PASS_GLASS) && (proj.ammo.ammo_behavior_flags & AMMO_ENERGY))
-		return FALSE
+	if(allow_pass_flags & PASS_GLASS)
+		if(proj.ammo.ammo_behavior_flags & AMMO_BLOCKED_BY_GLASS)
+			return TRUE
+		if(proj.ammo.ammo_behavior_flags & AMMO_ENERGY)
+			return FALSE
 	if(!(allow_pass_flags & PASS_PROJECTILE))
 		return TRUE
 	if(proj.distance_travelled <= proj.ammo.barricade_clear_distance)
@@ -843,7 +852,7 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 
 /atom/movable/projectile/proc/play_damage_effect(mob/M)
 	if(ammo.sound_hit)
-		playsound(M, ammo.sound_hit, 50, 1)
+		playsound(M, ammo.sound_hit, 50, TRUE, MEDIUM_SOUND_RANGE)
 	if(M.stat != DEAD)
 		animation_flash_color(M)
 
@@ -1190,7 +1199,7 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 /mob/living/carbon/human/bullet_soak_effect(atom/movable/projectile/proj)
 	if(!proj.ammo.sound_armor)
 		return ..()
-	playsound(src, proj.ammo.sound_armor, 50, TRUE)
+	playsound(src, proj.ammo.sound_armor, 50, TRUE, MEDIUM_SOUND_RANGE)
 
 /mob/living/proc/do_shrapnel_roll(atom/movable/projectile/proj, damage)
 	return FALSE
@@ -1314,6 +1323,10 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 		victim_feedback += "We burst into flames!! Auuugh! Resist to put out the flames!"
 
 	if(feedback_flags & BULLET_FEEDBACK_SCREAM && stat == CONSCIOUS)
+		var/datum/xenomorph_skin/skin_datum = current_skin
+		if(skin_datum && skin_datum.pain_sound)
+			playsound(loc, skin_datum.pain_sound, 30, 1)
+			return
 		emote(prob(70) ? "hiss" : "roar")
 
 	to_chat(src, span_userdanger("[victim_feedback.Join(" ")]"))
@@ -1355,7 +1368,7 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 
 			proj.fire_at(null, firer, source, range, speed, current_angle, scan_loc = TRUE)
 		if(fire_sound)
-			playsound(source, fire_sound, GUN_FIRE_SOUND_VOLUME, TRUE)
+			playsound(source, fire_sound, GUN_FIRE_SOUND_VOLUME, TRUE, FIREARM_SOUND_RANGE)
 		return
 
 	angle_between_bullets = 360 / (length(bullets) / rotations)
@@ -1368,7 +1381,7 @@ So if we are on the 32th absolute pixel coordinate we are on tile 1, but if we a
 
 		proj.fire_at(null, firer, source, range, speed, current_angle, scan_loc = TRUE)
 		if(play_sound % 3 && fire_sound)
-			playsound(source, fire_sound, GUN_FIRE_SOUND_VOLUME, FALSE)
+			playsound(source, fire_sound, GUN_FIRE_SOUND_VOLUME, FALSE, FIREARM_SOUND_RANGE)
 		stoplag(1)
 
 #undef BULLET_FEEDBACK_PEN

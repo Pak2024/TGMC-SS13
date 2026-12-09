@@ -75,9 +75,9 @@
 	var/cock_message_delay = 1 SECONDS
 
 	///Sound of cocking the gun.
-	var/cocked_sound = null
+	var/cocked_sound = 'sound/weapons/guns/interact/cocked.ogg'
 	///Sounds of opening the guns reciever. (DBs, Martinis opening.)
-	var/opened_sound = null
+	var/opened_sound = 'sound/weapons/guns/interact/shotgun_open.ogg'
 
 	///World.time of the last cock.
 	var/last_cocked
@@ -226,11 +226,11 @@
 	///Modifies projectile damage by a % when a marine gets passed, but not hit
 	var/iff_marine_damage_falloff = 0
 	///Determines how fire delay is changed when aim mode is active
-	var/aim_fire_delay = 0
+	var/aim_fire_delay = 0.15
 	///Holds the values modifying aim_fire_delay
 	var/list/aim_fire_delay_mods = list()
 	///Determines character slowdown from aim mode. Default is 66%
-	var/aim_speed_modifier = 6
+	var/aim_speed_modifier = 5
 	/// Time to enter aim mode, generally one second.
 	var/aim_time = 1 SECONDS
 
@@ -360,8 +360,6 @@
 	var/knockdown_threshold = 100
 	///Range of deployed turret
 	var/turret_range = 7
-	///IFF signal for sentries. If it is set here it will be this signal forever. If null the IFF signal will be dependant on the deployer.
-	var/sentry_iff_signal = NONE
 
 	///Icon state used for an added overlay for a sentry. Currently only used in Build-A-Sentry.
 	var/placed_overlay_iconstate = "rifle"
@@ -382,7 +380,7 @@
 		autoburst_delay = (fire_delay + extra_delay)
 	setup_firemodes()
 	AddComponent(/datum/component/automatedfire/autofire, fire_delay, autoburst_delay, burst_delay, burst_amount, gun_firemode, CALLBACK(src, PROC_REF(set_bursting)), CALLBACK(src, PROC_REF(reset_fire)), CALLBACK(src, PROC_REF(Fire))) //This should go after handle_starting_attachment() and setup_firemodes() to get the proper values set.
-	AddComponent(/datum/component/attachment_handler, attachments_by_slot, attachable_allowed, attachable_offset, starting_attachment_types, null, CALLBACK(src, PROC_REF(on_attachment_attach)), CALLBACK(src, PROC_REF(on_attachment_detach)), attachment_overlays)
+	AddComponent(/datum/component/attachment_handler, attachments_by_slot, attachable_allowed, attachable_offset, starting_attachment_types, null, CALLBACK(src, PROC_REF(on_attachment_attach)), CALLBACK(src, PROC_REF(on_attachment_detach)), attachment_overlays, spawn_empty)
 	if(CHECK_BITFIELD(gun_features_flags, GUN_IS_ATTACHMENT))
 		AddElement(/datum/element/attachment, slot, icon, PROC_REF(on_attach), PROC_REF(on_detach), PROC_REF(activate), PROC_REF(can_attach), pixel_shift_x, pixel_shift_y, attach_features_flags, attach_delay, detach_delay, SKILL_FIREARMS, SKILL_FIREARMS_DEFAULT, 'sound/machines/click.ogg')
 
@@ -545,7 +543,9 @@
 	//ammo level overlays
 	if(ammo_level_icon && length(chamber_items) && rounds > 0 && chamber_items[current_chamber_position].loc == src)
 		var/remaining = CEILING(min(rounds / max_rounds, 1) * 100, 25)
-		var/image/ammo_overlay = image(icon, icon_state = "[ammo_level_icon]_[remaining]", pixel_x = icon_overlay_x_offset, pixel_y = icon_overlay_y_offset)
+		var/image/ammo_overlay = image(icon, icon_state = "[ammo_level_icon]_[remaining]")
+		ammo_overlay.pixel_w = icon_overlay_x_offset
+		ammo_overlay.pixel_z = icon_overlay_y_offset
 		. += ammo_overlay
 
 /obj/item/weapon/gun/update_worn_icon_state()
@@ -805,7 +805,7 @@
 		return NONE
 	if(windup_delay && windup_checked == WEAPON_WINDUP_NOT_CHECKED)
 		windup_checked = WEAPON_WINDUP_CHECKING
-		playsound(loc, windup_sound, 30, TRUE)
+		playsound(loc, windup_sound, 30, TRUE, MEDIUM_SOUND_RANGE)
 		if(!gun_user)
 			addtimer(CALLBACK(src, PROC_REF(fire_after_autonomous_windup)), windup_delay)
 			return NONE
@@ -821,7 +821,7 @@
 	//The gun should return the bullet that it already loaded from the end cycle of the last Fire().
 	var/atom/movable/projectile/projectile_to_fire = in_chamber //Load a bullet in or check for existing one.
 	if(!projectile_to_fire) //If there is nothing to fire, click.
-		playsound(src, dry_fire_sound, 25, 1, 5)
+		playsound(src, dry_fire_sound, 25, 1, SHORT_SOUND_RANGE)
 		if(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_ROTATES_CHAMBER) && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_REQUIRES_UNIQUE_ACTION) && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_CYCLE_ONLY_BEFORE_FIRE))
 			cycle(gun_user, FALSE)
 		windup_checked = WEAPON_WINDUP_NOT_CHECKED
@@ -849,7 +849,7 @@
 		if(!(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_REQUIRES_UNIQUE_ACTION) || CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_CYCLE_ONLY_BEFORE_FIRE)))
 			cycle(null)
 		if(length(chamber_items) && CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_AUTO_EJECT) && CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_MAGAZINES) && get_current_rounds(chamber_items[current_chamber_position]) < (!CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_REQUIRES_UNIQUE_ACTION) ? rounds_per_shot : 0))
-			playsound(src, empty_sound, 25, 1)
+			playsound(src, empty_sound, 25, 1, MEDIUM_SOUND_RANGE)
 			unload(after_fire = TRUE)
 	update_ammo_count()
 	gun_user?.hud_used?.update_ammo_hud(src, get_ammo_list(), get_display_ammo_count())
@@ -859,11 +859,11 @@
 		if(inactive_gun.rounds && !(inactive_gun.gun_features_flags & GUN_WIELDED_FIRING_ONLY))
 			inactive_gun.last_fired = max(world.time - fire_delay * (1 - akimbo_additional_delay), inactive_gun.last_fired)
 			gun_user.swap_hand()
-	heat_amount += heat_per_fire
-	if(!(datum_flags & DF_ISPROCESSING))
-		START_PROCESSING(SSprocessing, src)
+
 	if(!heat_per_fire)
 		return AUTOFIRE_CONTINUE
+
+	heat_amount += heat_per_fire
 	if(heat_amount >= 100)
 		STOP_PROCESSING(SSprocessing, src)
 		var/obj/effect/abstract/particle_holder/overheat_smoke = new(src, /particles/overheat_smoke)
@@ -873,6 +873,8 @@
 		overheat_timer = addtimer(CALLBACK(src, PROC_REF(complete_overheat), overheat_smoke), overheat_time, TIMER_STOPPABLE)
 		heat_meter.animate_change(0, overheat_time)
 		return NONE
+	if(!(datum_flags & DF_ISPROCESSING))
+		START_PROCESSING(SSprocessing, src)
 	heat_meter.animate_change(heat_amount * 0.01, fire_delay)
 	return AUTOFIRE_CONTINUE
 
@@ -929,72 +931,72 @@
 			set_light_range(muzzle_flash_lum)
 			set_light_color(muzzle_flash_color)
 			set_light_on(TRUE)
-			addtimer(CALLBACK(src, PROC_REF(reset_light_range), prev_light), 1 SECONDS)
+			addtimer(CALLBACK(src, PROC_REF(reset_light_range), prev_light), 0.1 SECONDS)
 		//Offset the pixels.
 		switch(firing_angle)
 			if(0, 360)
 				muzzle_flash.pixel_x = 0
-				muzzle_flash.pixel_y = 8
+				muzzle_flash.pixel_y = 13
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(1 to 44)
-				muzzle_flash.pixel_x = round(4 * ((firing_angle) / 45))
-				muzzle_flash.pixel_y = 8
+				muzzle_flash.pixel_x = round(6 * ((firing_angle) / 45))
+				muzzle_flash.pixel_y = 13
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(45)
-				muzzle_flash.pixel_x = 8
-				muzzle_flash.pixel_y = 8
+				muzzle_flash.pixel_x = 13
+				muzzle_flash.pixel_y = 13
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(46 to 89)
-				muzzle_flash.pixel_x = 8
-				muzzle_flash.pixel_y = round(4 * ((90 - firing_angle) / 45))
+				muzzle_flash.pixel_x = 13
+				muzzle_flash.pixel_y = round(6 * ((90 - firing_angle) / 45))
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(90)
-				muzzle_flash.pixel_x = 8
+				muzzle_flash.pixel_x = 13
 				muzzle_flash.pixel_y = 0
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(91 to 134)
-				muzzle_flash.pixel_x = 8
-				muzzle_flash.pixel_y = round(-3 * ((firing_angle - 90) / 45))
+				muzzle_flash.pixel_x = 13
+				muzzle_flash.pixel_y = round(-4 * ((firing_angle - 90) / 45))
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(135)
-				muzzle_flash.pixel_x = 8
-				muzzle_flash.pixel_y = -6
+				muzzle_flash.pixel_x = 13
+				muzzle_flash.pixel_y = -10
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(136 to 179)
 				muzzle_flash.pixel_x = round(4 * ((180 - firing_angle) / 45))
-				muzzle_flash.pixel_y = -6
+				muzzle_flash.pixel_y = -12
 				muzzle_flash.layer = ABOVE_MOB_LAYER
 			if(180)
 				muzzle_flash.pixel_x = 0
-				muzzle_flash.pixel_y = -6
+				muzzle_flash.pixel_y = -12
 				muzzle_flash.layer = ABOVE_MOB_LAYER
 			if(181 to 224)
 				muzzle_flash.pixel_x = round(-6 * ((firing_angle - 180) / 45))
-				muzzle_flash.pixel_y = -6
+				muzzle_flash.pixel_y = -12
 				muzzle_flash.layer = ABOVE_MOB_LAYER
 			if(225)
-				muzzle_flash.pixel_x = -6
-				muzzle_flash.pixel_y = -6
+				muzzle_flash.pixel_x = -12
+				muzzle_flash.pixel_y = -12
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(226 to 269)
-				muzzle_flash.pixel_x = -6
-				muzzle_flash.pixel_y = round(-6 * ((270 - firing_angle) / 45))
+				muzzle_flash.pixel_x = -12
+				muzzle_flash.pixel_y = round(-12 * ((270 - firing_angle) / 45))
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(270)
-				muzzle_flash.pixel_x = -6
+				muzzle_flash.pixel_x = -12
 				muzzle_flash.pixel_y = 0
 				muzzle_flash.layer = initial(muzzle_flash.layer)
-			if(271 to 314)
-				muzzle_flash.pixel_x = -6
+			if(271 to 313)
+				muzzle_flash.pixel_x = -12
 				muzzle_flash.pixel_y = round(8 * ((firing_angle - 270) / 45))
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(315)
-				muzzle_flash.pixel_x = -6
-				muzzle_flash.pixel_y = 8
+				muzzle_flash.pixel_x = -12
+				muzzle_flash.pixel_y = 13
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 			if(316 to 359)
-				muzzle_flash.pixel_x = round(-6 * ((360 - firing_angle) / 45))
-				muzzle_flash.pixel_y = 8
+				muzzle_flash.pixel_x = round(-12 * ((360 - firing_angle) / 45))
+				muzzle_flash.pixel_y = 13
 				muzzle_flash.layer = initial(muzzle_flash.layer)
 
 		muzzle_flash.transform = null
@@ -1077,7 +1079,7 @@
 		cycle(gun_user, FALSE) // fookin laser sights
 	var/atom/movable/projectile/projectile_to_fire = in_chamber
 	if(!projectile_to_fire) //We actually have a projectile, let's move on.
-		playsound(src, dry_fire_sound, 25, 1, 5)
+		playsound(src, dry_fire_sound, 25, 1, SUPER_SHORT_SOUND_RANGE)
 		cycle(user, FALSE)
 		ENABLE_BITFIELD(gun_features_flags, GUN_CAN_POINTBLANK)
 		return
@@ -1145,12 +1147,12 @@
 				return
 			if(cock_locked_message)
 				to_chat(user, span_warning(cock_locked_message))
-			playsound(user, 'sound/weapons/throwtap.ogg', 25, 1)
+			playsound(user, 'sound/weapons/throwtap.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 			last_cock_message = world.time
 			return
 		cycle(user, FALSE)
 		update_icon()
-		playsound(src, cocked_sound, 25, 1)
+		playsound(src, cocked_sound, 25, 1, MEDIUM_SOUND_RANGE)
 		if(!CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_TOGGLES_OPEN) && casings_to_eject)
 			make_casing()
 			casings_to_eject = 0
@@ -1163,7 +1165,7 @@
 	if(!CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_TOGGLES_OPEN))
 		cycle(user, FALSE)
 		update_icon()
-		playsound(src, cocked_sound, 25, 1)
+		playsound(src, cocked_sound, 25, 1, MEDIUM_SOUND_RANGE)
 		return
 	if(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_CLOSED)) //We want to open it.
 		unique_gun_open()
@@ -1174,7 +1176,7 @@
 
 /obj/item/weapon/gun/proc/unique_gun_open(mob/user)
 	DISABLE_BITFIELD(reciever_flags, AMMO_RECIEVER_CLOSED)
-	playsound(src, opened_sound, 25, 1)
+	playsound(src, opened_sound, 25, 1, MEDIUM_SOUND_RANGE)
 	if(shell_eject_animation)
 		flick("[shell_eject_animation]", src)
 	if(chamber_opened_message)
@@ -1226,7 +1228,7 @@
 
 /obj/item/weapon/gun/proc/unique_gun_close(mob/user)
 	ENABLE_BITFIELD(reciever_flags, AMMO_RECIEVER_CLOSED)
-	playsound(src, cocked_sound, 25, 1)
+	playsound(src, cocked_sound, 25, 1, MEDIUM_SOUND_RANGE)
 	if(chamber_closed_message)
 		to_chat(user, span_notice(chamber_closed_message))
 	cycle(user, FALSE)
@@ -1300,7 +1302,7 @@
 			chamber_items += new_mag
 		get_ammo()
 		if(user)
-			playsound(src, reload_sound, 25, 1)
+			playsound(src, reload_sound, 25, 1, MEDIUM_SOUND_RANGE)
 		if(!magazine_features_flags || (magazine_features_flags && !CHECK_BITFIELD(magazine_features_flags, MAGAZINE_WORN)))
 			new_mag.forceMove(src)
 			user?.temporarilyRemoveItemFromInventory(new_mag)
@@ -1334,7 +1336,7 @@
 					items_to_insert += mag.create_handful(null, 1)
 				else
 					items_to_insert += mag
-				playsound(src, hand_reload_sound, 25, 1)
+				playsound(src, hand_reload_sound, 25, 1, MEDIUM_SOUND_RANGE)
 			else
 				if((length(chamber_items) && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_ROTATES_CHAMBER)) || (CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_ROTATES_CHAMBER) && rounds))
 					to_chat(user, span_warning("[src] must be completely empty to use the [mag]!"))
@@ -1342,7 +1344,7 @@
 				var/rounds_to_fill = mag.current_rounds < max_chamber_items ? mag.current_rounds : max_chamber_items
 				for(var/i = 0, i < rounds_to_fill, i++)
 					items_to_insert += mag.create_handful(null, 1)
-				playsound(src, reload_sound, 25, 1)
+				playsound(src, reload_sound, 25, 1, MEDIUM_SOUND_RANGE)
 		else
 			items_to_insert += new_mag
 
@@ -1362,7 +1364,7 @@
 		obj_to_insert.forceMove(src)
 		user?.temporarilyRemoveItemFromInventory(obj_to_insert)
 	if(!CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_HANDFULS))
-		playsound(src, reload_sound, 25, 1)
+		playsound(src, reload_sound, 25, 1, MEDIUM_SOUND_RANGE)
 	if(!CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_REQUIRES_UNIQUE_ACTION) && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_TOGGLES_OPEN) && !in_chamber && max_chamber_items && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_CYCLE_ONLY_BEFORE_FIRE))
 		cycle(user, FALSE)
 	get_ammo()
@@ -1440,13 +1442,15 @@
 	var/obj/item/mag = chamber_items[current_chamber_position]
 	if(!mag)
 		return
-	playsound(src, unload_sound, 25, 1, 5)
+	playsound(src, unload_sound, 25, 1, SHORT_SOUND_RANGE)
 	user?.visible_message(span_notice("[user] unloads [mag] from [src]."),
 	span_notice("You unload [mag] from [src]."), null, 4)
 	if(drop && !(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_MAGAZINES) && CHECK_BITFIELD(get_magazine_features_flags(mag), MAGAZINE_WORN)))
 		if(user)
 			user.put_in_hands(mag)
 		else
+			mag.pixel_x = rand(-16, 16)
+			mag.pixel_y = rand(-16, 16)
 			mag.forceMove(get_turf(src))
 			if(gun_user) // sentries usually don't have a gun_user
 				SEND_SIGNAL(gun_user, COMSIG_MAGAZINE_DROP, mag)
@@ -1484,7 +1488,7 @@
 		new_in_chamber = null
 	else if(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_MAGAZINES))
 		if(!after_fire && in_chamber && !CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_DO_NOT_EJECT_HANDFULS))
-			playsound(src, cocked_sound, 25, 1)
+			playsound(src, cocked_sound, 25, 1, MEDIUM_SOUND_RANGE)
 			if(cocked_message)
 				to_chat(user, span_notice(cocked_message))
 			var/atom/movable/projectile/projectile_in_chamber = in_chamber
@@ -1530,7 +1534,7 @@
 	if(num_of_casings)
 		casing.current_casings += num_of_casings
 		casing.update_appearance()
-	playsound(current_turf, sound_to_play, 25, 1, 5)
+	playsound(current_turf, sound_to_play, 25, 1, SUPER_SHORT_SOUND_RANGE)
 
 ///Gets a projectile to fire from the magazines ammo type.
 /obj/item/weapon/gun/proc/get_ammo_object()
@@ -1748,12 +1752,12 @@
 	//Guns with low ammo have their firing sound
 	var/firing_sndfreq = CHECK_BITFIELD(gun_features_flags, GUN_NO_PITCH_SHIFT_NEAR_EMPTY) ? FALSE : ((max(rounds, 1) / (max_rounds ? max_rounds : max_shells ? max_shells : 1)) > 0.25) ? FALSE : 55000
 	if(HAS_TRAIT(src, TRAIT_GUN_SILENCED))
-		playsound(location, fire_sound, GUN_FIRE_SOUND_VOLUME * 0.5, firing_sndfreq ? TRUE : FALSE, frequency = firing_sndfreq)
+		playsound(location, fire_sound, GUN_FIRE_SOUND_VOLUME * 0.5, firing_sndfreq ? TRUE : FALSE, FIREARM_SOUND_RANGE, frequency = firing_sndfreq)
 		return
 	if(firing_sndfreq && fire_rattle)
-		playsound(location, fire_rattle, GUN_FIRE_SOUND_VOLUME, FALSE)
+		playsound(location, fire_rattle, GUN_FIRE_SOUND_VOLUME, FALSE, FIREARM_SOUND_RANGE)
 		return
-	playsound(location, fire_sound, GUN_FIRE_SOUND_VOLUME, firing_sndfreq ? TRUE : FALSE, frequency = firing_sndfreq)
+	playsound(location, fire_sound, GUN_FIRE_SOUND_VOLUME, firing_sndfreq ? TRUE : FALSE, FIREARM_SOUND_RANGE, frequency = firing_sndfreq)
 
 /obj/item/weapon/gun/proc/apply_gun_modifiers(atom/movable/projectile/projectile_to_fire, atom/target, firer)
 	projectile_to_fire.shot_from = src
@@ -1831,7 +1835,8 @@
 			var/mob/living/carbon/human/shooter_human = gun_user
 			gun_accuracy_mod -= round(min(20, (shooter_human.painloss * 0.2))) //Accuracy declines with pain, being reduced by 0.2% per point of pain.
 			if(shooter_human.marksman_aura)
-				gun_accuracy_mod += 10 + max(5, shooter_human.marksman_aura * 5) //Accuracy bonus from active focus order
+				gun_accuracy_mod += 10 + max(5, shooter_human.marksman_aura * 5) //Accuracy and scatter bonus from active focus order
+				gun_scatter -= shooter_human.marksman_aura * 2
 				add_aim_mode_fire_delay(AURA_HUMAN_FOCUS, initial(aim_fire_delay) * -0.5)
 			else
 				remove_aim_mode_fire_delay(AURA_HUMAN_FOCUS)
@@ -1880,7 +1885,7 @@
 		if(!istype(lit_flashlight))
 			continue
 		lit_flashlight.turn_light(null, FALSE)
-	playsound(loc, SFX_ALIEN_CLAW_METAL, 25, 1)
+	playsound(loc, SFX_ALIEN_CLAW_METAL, 25, 1, MEDIUM_SOUND_RANGE)
 	xeno_attacker.do_attack_animation(src, ATTACK_EFFECT_CLAW)
 	to_chat(xeno_attacker, span_warning("We disable the metal thing's lights."))
 

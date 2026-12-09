@@ -128,21 +128,12 @@
 	self_recharge = TRUE
 	charge_amount = 100
 	charge_delay = 2 SECONDS
-	light_range = 0.1
-	light_power = 0.1
-	light_color = LIGHT_COLOR_ORANGE
 	///The kind of cells we like to accept around here to charge from us.
 	var/cell_type = /obj/item/cell
 
 /obj/item/cell/lasgun/volkite/powerpack/Initialize(mapload)
 	. = ..()
 	turn_light(null, TRUE)
-
-/obj/item/cell/lasgun/volkite/powerpack/turn_light(mob/user, toggle_on)
-	. = ..()
-	if(. != CHECKS_PASSED)
-		return
-	set_light_on(toggle_on)
 
 /obj/item/cell/lasgun/volkite/powerpack/apply_custom(mutable_appearance/standing, inhands, icon_used, state_used)
 	. = ..()
@@ -153,13 +144,13 @@
 /obj/item/cell/lasgun/volkite/powerpack/proc/use_charge(mob/user, amount = 0, mention_charge = TRUE)
 	var/warning = ""
 	if(amount > charge)
-		playsound(src, 'sound/machines/buzz-two.ogg', 25, 1)
+		playsound(src, 'sound/machines/buzz-two.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 		if(charge)
 			warning = "[src]'s powerpack recharge unit buzzes a warning, its battery only having enough power to partially recharge the cell for [charge] amount."
 		else
 			warning = "[src]'s powerpack recharge unit buzzes a warning, as its battery is completely depleted of charge."
 	else
-		playsound(src, 'sound/machines/ping.ogg', 25, 1)
+		playsound(src, 'sound/machines/ping.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 		warning = "[src]'s powerpack recharge unit cheerfully pings as it successfully recharges the cell."
 	. = min(charge, amount)
 	charge -= .

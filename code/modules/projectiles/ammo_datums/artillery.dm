@@ -53,11 +53,11 @@
 	icon_state = "howi"
 
 /datum/ammo/mortar/howi/drop_nade(turf/target_turf)
-	cell_explosion(target_turf, 200, 100)
+	cell_explosion(target_turf, 350, 75)
 
 /datum/ammo/mortar/howi/incend/drop_nade(turf/target_turf)
-	cell_explosion(target_turf, 45, 30)
-	flame_radius(5, target_turf)
+	cell_explosion(target_turf, 100, 30)
+	flame_radius(6, target_turf)
 	playsound(target_turf, 'sound/weapons/guns/fire/flamethrower2.ogg', 35, 1, 4)
 
 /datum/ammo/mortar/smoke/howi
@@ -145,7 +145,7 @@
 
 /datum/ammo/bullet/atgun_spread
 	name = "Shrapnel"
-	icon_state = "flechette"
+	icon_state = "shrapnel_green"
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_PASS_THROUGH_MOB
 	accuracy_var_low = 15
 	accuracy_var_high = 5
@@ -157,6 +157,7 @@
 
 /datum/ammo/bullet/atgun_spread/incendiary
 	name = "incendiary flechette"
+	icon_state = "buckshot"
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_PASS_THROUGH_MOB|AMMO_INCENDIARY|AMMO_LEAVE_TURF
 	damage = 20
 	penetration = 10
@@ -220,7 +221,7 @@
 
 /datum/ammo/bullet/ags_spread
 	name = "Shrapnel"
-	icon_state = "flechette"
+	icon_state = "shrapnel_green"
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_PASS_THROUGH_MOB
 	accuracy_var_low = 15
 	accuracy_var_high = 5
@@ -232,6 +233,7 @@
 
 /datum/ammo/bullet/ags_spread/incendiary
 	name = "White phosphorous shrapnel"
+	icon_state = "buckshot"
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_INCENDIARY
 	damage = 20
 	penetration = 10

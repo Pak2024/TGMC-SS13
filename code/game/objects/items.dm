@@ -278,8 +278,6 @@
 	. = ..()
 	if(.)
 		return
-	if(!user)
-		return
 	if(!istype(user))
 		return
 	if(anchored)
@@ -293,8 +291,11 @@
 		if(!current_storage.remove_from_storage(src, user.loc, user))
 			return
 
-	if(loc == user && !user.temporarilyRemoveItemFromInventory(src))
-		return
+	if(ismob(loc)) //you shouldn't be able to click on items directly if they are on a mob, other than your own inventory.
+		if(loc != user) //stops a tremendous number of exploits and ghost dupes due to byond being shitty.
+			return
+		if(!user.temporarilyRemoveItemFromInventory(src))
+			return
 
 	if(QDELETED(src))
 		return
@@ -529,6 +530,9 @@
 	if(bitslot)
 		var/old_slot = slot
 		slot = slotbit2slotdefine(old_slot)
+
+	if(!H.has_limb_for_slot(slot))
+		return FALSE
 
 	if(H.species && !(slot in mob_equip))
 		return FALSE
@@ -1252,8 +1256,8 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 
 	standing = center_image(standing, inhands ? inhand_x_dimension : worn_x_dimension, inhands ? inhand_y_dimension : worn_y_dimension)
 
-	standing.pixel_x += inhands ? inhand_x_offset : worn_x_offset
-	standing.pixel_y += inhands ? inhand_y_offset : worn_y_offset
+	standing.pixel_w += inhands ? inhand_x_offset : worn_x_offset
+	standing.pixel_z += inhands ? inhand_y_offset : worn_y_offset
 	standing.alpha = alpha
 	standing.color = color
 
@@ -1361,7 +1365,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 ///The basic spin trick
 /obj/item/proc/basic_spin_trick(mob/living/carbon/human/user, direction = 1, obj/item/double)
 	set waitfor = 0
-	playsound(user, 'sound/effects/spin.ogg', 25, 1)
+	playsound(user, 'sound/effects/spin.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 	if(double)
 		user.visible_message("[user] deftly flicks and spins [src] and [double]!", span_notice("You flick and spin [src] and [double]!"))
 		animation_wrist_flick(double, 1)
@@ -1369,7 +1373,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 		user.visible_message("[user] deftly flicks and spins [src]!", span_notice("You flick and spin [src]!"))
 	animation_wrist_flick(src, direction)
 	sleep(0.3 SECONDS)
-	if(loc && user) playsound(user, 'sound/effects/thud.ogg', 25, 1)
+	if(loc && user) playsound(user, 'sound/effects/thud.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 
 ///The fancy trick. Woah.
 /obj/item/proc/throw_catch_trick(mob/living/carbon/human/user)
@@ -1393,7 +1397,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	if(!loc || !user)
 		return
 	invisibility = 0
-	playsound(user, 'sound/effects/thud.ogg', 25, 1)
+	playsound(user, 'sound/effects/thud.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 
 	if(user.get_active_held_item() != src)
 		return
@@ -1539,7 +1543,8 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	if(user.a_intent == INTENT_HELP)
 		throw_at(user, 4 + psi_power, psi_power, user, TRUE)
 	else
-		var/target = get_turf_in_angle(Get_Angle(user, src), src, 7)
+		var/user_turf = get_turf(user)
+		var/target = get_turf_at_angle_ranged(user_turf, Get_Angle(user_turf, src), 7)
 		throw_at(target, 4 + psi_power, psi_power, user, TRUE)
 	return list(3 SECONDS, 10)
 

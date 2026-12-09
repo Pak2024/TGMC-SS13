@@ -135,6 +135,7 @@ directive is properly returned.
 	orbiters = null // The component is attached to us normaly and will be deleted elsewhere
 
 	LAZYCLEARLIST(overlays)
+	managed_overlays = null
 
 	QDEL_NULL(light)
 
@@ -143,8 +144,8 @@ directive is properly returned.
 
 	if(alternate_appearances)
 		for(var/K in alternate_appearances)
-			var/datum/atom_hud/alternate_appearance/AA = alternate_appearances[K]
-			AA.remove_from_hud(src)
+			var/datum/atom_hud/alternate_appearance/AA = LAZYACCESS(alternate_appearances, K)
+			AA?.remove_from_hud(src)
 
 	return ..()
 
@@ -691,8 +692,11 @@ directive is properly returned.
 /// Stacks and storage redefined procs.
 /atom/proc/max_stack_merging(obj/item/stack/S)
 	SHOULD_CALL_PARENT(TRUE)
-	SEND_SIGNAL(src, ATOM_MAX_STACK_MERGING, S)
-	return FALSE //But if they do, limit is not an issue.
+	var/list/max_list = list() //yes this is dumb, please do a better solution
+	SEND_SIGNAL(src, ATOM_MAX_STACK_MERGING, S, max_list)
+	if(length(max_list))
+		return max_list[1]
+	return 0
 
 /atom/proc/recalculate_storage_space()
 	SHOULD_CALL_PARENT(TRUE)
@@ -970,7 +974,7 @@ directive is properly returned.
 ///What happens when with atom is melted by acid
 /atom/proc/do_acid_melt()
 	visible_message(span_xenodanger("[src] collapses under its own weight into a puddle of goop and undigested debris!"))
-	playsound(src, SFX_ACID_HIT, 25)
+	playsound(src, SFX_ACID_HIT, 25, FALSE, MEDIUM_SOUND_RANGE)
 
 ///Anything called here will have failed CanPass(), so it's likely dense.
 /atom/proc/pre_crush_act(mob/living/carbon/xenomorph/charger, datum/action/ability/xeno_action/ready_charge/charge_datum)

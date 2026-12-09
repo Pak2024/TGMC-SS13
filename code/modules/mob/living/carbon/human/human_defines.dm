@@ -3,7 +3,7 @@
 	real_name = "unknown"
 	icon = 'icons/mob/human.dmi'
 	icon_state = "body_m_s"
-	blocks_emissive = EMISSIVE_BLOCK_NONE
+	blocks_emissive = EMISSIVE_BLOCK_GENERIC
 	hud_possible = list(HEALTH_HUD, STATUS_HUD_SIMPLE, STATUS_HUD, XENO_EMBRYO_HUD, XENO_REAGENT_HUD, SQUAD_HUD_TERRAGOV, SQUAD_HUD_SOM, ORDER_HUD, PAIN_HUD, XENO_DEBUFF_HUD, HEART_STATUS_HUD, HUNTER_CLAN, HUNTER_HUD, HUNTER_HEALTH_HUD)
 	health_threshold_crit = -50
 	melee_damage = 5
@@ -13,6 +13,7 @@
 	appearance_flags = KEEP_TOGETHER|TILE_BOUND|PIXEL_SCALE|LONG_GLIDE
 	dextrous = TRUE
 	can_crawl = TRUE
+	light_system = MOVABLE_LIGHT
 	hud_type = /datum/hud/human
 
 	/// Used for preventing possible lags in the med_hud_set_status(), yes it's ugly

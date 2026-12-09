@@ -12,6 +12,8 @@
 	var/mob/user
 	var/client/client
 	var/listindex
+	///The type of our last value for bar_loc, for debugging
+	var/location_type
 
 /datum/progressbar/New(mob/U, goal_number, atom/target, user_display, target_display)
 	. = ..()
@@ -32,6 +34,7 @@
 		return
 	bar = new bar_tag
 	bar.loc = target
+	location_type = target.type
 	SET_PLANE_EXPLICIT(bar, ABOVE_HUD_PLANE, U)
 	bar.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 	LAZYINITLIST(user.progressbars)
@@ -43,7 +46,7 @@
 	if(listindex)
 		var/datum/progressbar/P = bars[listindex]
 		elevation = P.bar.height
-	bar.pixel_y += 32 - elevation + user.progbar_towers[bar.loc]
+	bar.pixel_z += 32 - elevation + user.progbar_towers[bar.loc]
 	user.progbar_towers[bar.loc] += bar.height
 	bars.Add(src)
 	if(frame_tag)
@@ -52,7 +55,7 @@
 	if(bg_tag)
 		bg = new bg_tag
 		bar.underlays += bg_tag
-	animate(bar, pixel_y = bar.pixel_y + elevation, alpha = 255, time = PROGRESSBAR_ANIMATION_TIME, easing = SINE_EASING)
+	animate(bar, pixel_z = bar.pixel_z + elevation, alpha = 255, time = PROGRESSBAR_ANIMATION_TIME, easing = SINE_EASING)
 
 /datum/progressbar/proc/update(progress)
 	if(!bar)
@@ -75,7 +78,7 @@
 
 /datum/progressbar/proc/shiftDown(height)
 	--listindex
-	animate(bar, pixel_y = bar.pixel_y - height, time = PROGRESSBAR_ANIMATION_TIME, easing = SINE_EASING)
+	animate(bar, pixel_z = bar.pixel_z - height, time = PROGRESSBAR_ANIMATION_TIME, easing = SINE_EASING)
 
 /datum/progressbar/Destroy()
 	if(bar)
@@ -215,6 +218,8 @@
 
 /datum/progressicon/Destroy()
 	if(QDELETED(target))
+		if(target)
+			LAZYREMOVE(target.display_icons, display)
 		QDEL_NULL(display)
 		return ..()
 	target.display_icons[display]--
@@ -229,11 +234,11 @@
 	icon_state = "busy_generic"
 	appearance_flags = APPEARANCE_UI|KEEP_APART|TILE_BOUND
 	alpha = 255
-	pixel_y = 32
+	pixel_z = 32
 
 /image/progdisplay/medical
 	icon_state = "busy_medical"
-	pixel_y = 0
+	pixel_z = 0
 
 /image/progdisplay/construction
 	icon_state = "busy_build"
@@ -258,6 +263,14 @@
 
 /image/progdisplay/unskilled
 	icon_state = "busy_questionmark"
+
+///Progress bars are very generic, and what hangs a ref to them depends heavily on the context in which they're used
+///So let's make hunting harddels easier yeah?
+/datum/progressbar/dump_harddel_info()
+	if(harddel_deets_dumped)
+		return
+	harddel_deets_dumped = TRUE
+	return "Owner's type: [location_type]"
 
 /image/progdisplay/energy
 	icon_state = "busy_energy"

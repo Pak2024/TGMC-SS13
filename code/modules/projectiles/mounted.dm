@@ -163,7 +163,7 @@
 	user_old_y = operator.pixel_y
 	update_pixels(operator, TRUE)
 	user_old_move_resist = operator.move_resist
-	operator.move_resist = MOVE_FORCE_STRONG
+	operator.set_move_resist(MOVE_FORCE_STRONG)
 
 ///Updates the pixel offset of user so it looks like their manning the gun from behind
 /obj/machinery/deployable/mounted/proc/update_pixels(mob/user, mounting)
@@ -276,7 +276,7 @@
 
 	setDir(angle)
 	user.set_interaction(src)
-	playsound(loc, 'sound/items/ratchet.ogg', 25, 1)
+	playsound(loc, 'sound/items/ratchet.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 	operator.visible_message("[operator] rotates the [src].", "You rotate [src].")
 	TIMER_COOLDOWN_START(src, COOLDOWN_MOUNTED_GUN_ROTATE, 0.75 SECONDS)
 	update_pixels(user, TRUE)
@@ -321,7 +321,7 @@
 	user_old_x = 0
 	user_old_y = 0
 	density = initial(density)
-	user.move_resist = user_old_move_resist
+	user.set_move_resist(user_old_move_resist)
 
 ///makes sure you can see and or use the gun
 /obj/machinery/deployable/mounted/check_eye(mob/user)

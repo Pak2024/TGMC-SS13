@@ -99,6 +99,11 @@
 	throw_range = 5
 	w_class = WEIGHT_CLASS_SMALL
 	tool_behaviour = TOOL_WELDER
+
+	light_range = 2
+	light_power = 0.6
+	light_color = LIGHT_COLOR_FIRE
+
 	///Whether or not the blowtorch is off(0), on(1) or currently welding(2)
 	var/welding = 0
 	///The max amount of fuel the welder can hold
@@ -248,7 +253,7 @@
 			welding = 1
 			if(M)
 				balloon_alert(M, "Turns on")
-			set_light(1, LIGHTER_LUMINOSITY)
+			set_light_on(TRUE)
 			weld_tick += 8 //turning the tool on does not consume fuel directly, but it advances the process that regularly consumes fuel.
 			force = 15
 			damtype = BURN
@@ -277,7 +282,7 @@
 				M.update_inv_r_hand()
 			if(M.l_hand == src)
 				M.update_inv_l_hand()
-		set_light(0)
+		set_light_on(FALSE)
 		STOP_PROCESSING(SSobj, src)
 
 /obj/item/tool/weldingtool/largetank
@@ -379,7 +384,14 @@
 	else if(istype(I, /obj/item/storage/holster/backholster/flamer))
 		var/obj/item/storage/holster/backholster/flamer/flamer_bag = I
 		var/obj/item/ammo_magazine/flamer_tank/internal/internal_tank = flamer_bag.tank
-		if(internal_tank.current_rounds == internal_tank.max_rounds)
+		if(internal_tank.current_rounds == internal_tank.max_rounds || !reagents.total_volume)
+			return ..()
+		if(internal_tank.current_rounds <= 0)
+			internal_tank.default_ammo = /datum/ammo/flamethrower
+			internal_tank.dispenser_type = /obj/structure/reagent_dispensers/fueltank
+			internal_tank.caliber = CALIBER_FUEL_THICK
+		else if(internal_tank.default_ammo != /datum/ammo/flamethrower)
+			balloon_alert(user, "Wrong fuel")
 			return ..()
 		var/fuel_to_transfer = min(reagents.total_volume, (internal_tank.max_rounds - internal_tank.current_rounds))
 		reagents.remove_reagent(/datum/reagent/fuel, fuel_to_transfer)
