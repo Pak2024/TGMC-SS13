@@ -1,0 +1,290 @@
+@keyframes medical-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 5px rgba(67, 235, 220, 0.75);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 12px rgba(67, 235, 220, 1);
+  }
+}
+
+@keyframes medical-scan {
+  0% {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(430%);
+    opacity: 0;
+  }
+}
+
+@keyframes medical-entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.theme-medical {
+  --color-base: hsl(190, 28%, 11%);
+  --color-primary: hsl(177, 78%, 43%);
+  --color-label: hsl(177, 35%, 73%);
+  --color-good: hsl(158, 58%, 42%);
+  --color-average: hsl(42, 85%, 50%);
+  --color-bad: hsl(0, 65%, 50%);
+
+  --background-color: hsl(194, 28%, 7%);
+  --base-gradient-spread: 5;
+
+  --notice-box-background: hsl(190, 35%, 17%);
+  --notice-box-color: #d8f7f4;
+
+  --button-background-default: rgba(25, 190, 180, 0.13);
+  --button-background-disabled: rgba(55, 75, 77, 0.35);
+  --button-background-selected: rgba(22, 190, 179, 0.32);
+
+  --progress-bar-background: rgba(4, 17, 20, 0.8);
+  --progress-bar-fill: rgba(35, 205, 190, 0.82);
+
+  --titlebar-background: rgba(15, 130, 128, 0.24);
+
+  color: #d9f1ef;
+
+  .Layout__content {
+    background-image:
+      linear-gradient(rgba(44, 190, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(44, 190, 184, 0.055) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, rgba(18, 150, 145, 0.13), transparent 70%);
+    background-size:
+      18px 18px,
+      18px 18px,
+      100% 100%;
+    background-position: center;
+  }
+
+  .Section {
+    border: 1px solid rgba(52, 208, 197, 0.24);
+    border-radius: 4px;
+    box-shadow: inset 0 0 12px rgba(0, 15, 18, 0.35);
+    background: rgba(8, 25, 29, 0.82);
+  }
+
+  .Section__title {
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 3px;
+  }
+
+  .Section__titleText {
+    color: #83eee5;
+    font-weight: bold;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+  }
+
+  .Button {
+    color: #a9e8e3;
+    border: 1px solid rgba(50, 205, 193, 0.3);
+    border-radius: 3px;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.16s ease;
+
+    &:hover:not(.Button--disabled) {
+      color: #ffffff;
+      background-color: rgba(28, 195, 184, 0.32);
+      border-color: #55e4d7;
+      box-shadow: 0 0 9px rgba(40, 220, 205, 0.24);
+    }
+
+    &--selected {
+      color: #ffffff;
+      background-color: rgba(25, 190, 180, 0.38) !important;
+      border-color: #54e3d6 !important;
+      box-shadow: 0 0 8px rgba(40, 220, 205, 0.2);
+    }
+  }
+
+  .Input {
+    background-color: rgba(3, 16, 19, 0.8);
+    border: 1px solid rgba(52, 208, 197, 0.35);
+    color: #e1fbf8;
+
+    &:focus {
+      border-color: #55e4d7;
+      box-shadow: 0 0 7px rgba(40, 220, 205, 0.2);
+    }
+  }
+
+  .ProgressBar {
+    border: 1px solid rgba(52, 208, 197, 0.2);
+  }
+
+  .medical-terminal-header {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    border: 1px solid rgba(65, 224, 210, 0.48);
+    border-left: 3px solid #43d9cc;
+    border-radius: 4px;
+    background:
+      linear-gradient(110deg, rgba(16, 91, 91, 0.62), rgba(5, 24, 30, 0.94) 58%),
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(90, 235, 220, 0.025) 4px);
+    box-shadow:
+      inset 0 0 20px rgba(22, 180, 170, 0.1),
+      0 0 12px rgba(18, 180, 170, 0.08);
+
+    &::after {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 22%;
+      content: '';
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(105, 255, 240, 0.1), transparent);
+      animation: medical-scan 6s linear infinite;
+    }
+  }
+
+  .medical-terminal-logo {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(94, 238, 225, 0.65);
+    border-radius: 4px;
+    background: rgba(25, 190, 180, 0.16);
+    color: #a1fff5;
+    font-size: 1.6em;
+    box-shadow: 0 0 12px rgba(40, 220, 205, 0.16);
+  }
+
+  .medical-terminal-eyebrow {
+    color: #75c9c4;
+    font-size: 0.68em;
+    font-weight: bold;
+    letter-spacing: 1.3px;
+  }
+
+  .medical-terminal-title {
+    margin-top: 2px;
+    color: #d8fffb;
+    font-size: 1.05em;
+    font-weight: bold;
+    letter-spacing: 0.8px;
+    text-shadow: 0 0 8px rgba(70, 230, 215, 0.35);
+  }
+
+  .medical-terminal-subtitle {
+    margin-top: 3px;
+    color: #7dbbb8;
+    font-size: 0.64em;
+    letter-spacing: 0.45px;
+  }
+
+  .medical-terminal-status {
+    padding: 4px 7px;
+    border: 1px solid rgba(65, 224, 150, 0.35);
+    border-radius: 3px;
+    background: rgba(20, 130, 90, 0.12);
+    color: #82edbd;
+    font-size: 0.68em;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .medical-terminal-status-dot {
+    width: 7px;
+    height: 7px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #58e9a6;
+    animation: medical-status-pulse 1.8s ease-in-out infinite;
+  }
+
+  .medical-product-row {
+    animation: medical-entry-in 0.28s ease-out both;
+    border-bottom: 1px solid rgba(58, 184, 177, 0.12);
+    transition: background-color 0.16s ease;
+
+    &:hover {
+      background: rgba(25, 180, 170, 0.09);
+    }
+  }
+
+  .medical-vend-button {
+    font-weight: bold;
+    letter-spacing: 0.25px;
+  }
+
+  .medical-info-button {
+    min-width: 25px;
+    color: #8ef1e8;
+    font-weight: bold;
+  }
+
+  ::selection {
+    background: #168f89;
+    color: #ffffff;
+  }
+}
+
+.theme-medical-blood {
+  --color-primary: hsl(350, 66%, 54%);
+  --color-label: hsl(178, 36%, 74%);
+  --button-background-default: rgba(25, 190, 180, 0.1);
+  --button-background-selected: rgba(185, 42, 73, 0.3);
+  --progress-bar-fill: rgba(190, 53, 79, 0.82);
+
+  .medical-terminal-header {
+    border-left-color: #d94c68;
+    border-color: rgba(217, 76, 104, 0.48);
+    background:
+      linear-gradient(110deg, rgba(100, 26, 48, 0.68), rgba(5, 24, 30, 0.94) 58%),
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(90, 235, 220, 0.025) 4px);
+  }
+
+  .medical-terminal-logo {
+    border-color: rgba(230, 105, 128, 0.65);
+    background: rgba(185, 42, 73, 0.18);
+    color: #ff9eaf;
+    box-shadow: 0 0 12px rgba(210, 60, 90, 0.16);
+  }
+
+  .Section__title {
+    border-bottom-color: #d94c68;
+  }
+
+  .Section__titleText {
+    color: #ff9bad;
+  }
+
+  .Button {
+    &:hover:not(.Button--disabled) {
+      background-color: rgba(185, 42, 73, 0.26);
+      border-color: #e66b83;
+      box-shadow: 0 0 9px rgba(210, 60, 90, 0.2);
+    }
+
+    &--selected {
+      background-color: rgba(185, 42, 73, 0.34) !important;
+      border-color: #e66b83 !important;
+    }
+  }
+}

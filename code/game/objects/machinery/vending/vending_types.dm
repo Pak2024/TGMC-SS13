@@ -148,6 +148,7 @@
 
 /obj/machinery/vending/medical
 	name = "\improper NanotrasenMed Plus"
+	vending_ui_theme = "medical"
 	desc = "Medical Pharmaceutical dispenser.  Provided by Nanotrasen Pharmaceuticals Division(TM)."
 	icon_state = "med"
 	icon_deny = "med-deny"

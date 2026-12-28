@@ -74,6 +74,8 @@
 	light_color = LIGHT_COLOR_BLUE
 	///Whether this vendor is active or not.
 	var/active = TRUE
+	/// TGUI visual skin for this vending machine.	
+	var/vending_ui_theme = "main"
 	///If the vendor is ready to vend.
 	var/vend_ready = TRUE
 	///How long it takes to vend an item, vend_ready is false during that.
@@ -465,7 +467,7 @@
 		.["currently_vending"] = MAKE_VENDING_RECORD_DATA(currently_vending)
 	.["extended"] = extended_inventory
 	.["isshared"] = isshared
-	.["ui_theme"] = "main"
+	.["ui_theme"] = vending_ui_theme
 
 /obj/machinery/vending/ui_act(action, list/params)
 	. = ..()

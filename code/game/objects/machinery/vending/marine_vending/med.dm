@@ -1,5 +1,6 @@
 /obj/machinery/vending/MarineMed
 	name = "\improper MarineMed"
+	vending_ui_theme = "medical"
 	desc = "Marine Medical drug dispenser - Provided by Nanotrasen Pharmaceuticals Division(TM)."
 	icon_state = "marinemed"
 	icon_vend = "marinemed-vend"
@@ -118,6 +119,7 @@
 
 /obj/machinery/vending/MarineMed/Blood
 	name = "\improper MM Blood Dispenser"
+	vending_ui_theme = "medical-blood"
 	desc = "Marine Med brand Blood Pack dispensery."
 	icon_state = "bloodvendor"
 	icon_vend = "bloodvendor-vend"
