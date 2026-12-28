@@ -94,6 +94,7 @@ export const Vending = (props) => {
           buttons={
             <>
               <Button
+                className="medical-toggle-button"
                 icon="power-off"
                 selected={showEmpty}
                 onClick={() => setShowEmpty(!showEmpty)}
@@ -189,6 +190,10 @@ const ProductEntry = (props: VendingProductEntryProps) => {
     'showDesc',
     null,
   );
+  const [lastVend, setLastVend] = useLocalState<string | null>(
+    'lastVend',
+    null,
+  );
 
   return (
     <LabeledList.Item
@@ -213,16 +218,24 @@ const ProductEntry = (props: VendingProductEntryProps) => {
           )}
           <Box inline width="4px" />
           <Button
-            className="medical-vend-button"
-            selected={
-              currently_vending &&
-              currently_vending.product_name === product_name
+            className={
+              lastVend === prod_ref
+                ? 'medical-vend-button medical-vend-button--clicked'
+                : 'medical-vend-button'
             }
-            onClick={() => act('vend', { vend: prod_ref })}
+            selected={
+              lastVend === prod_ref ||
+              (currently_vending &&
+                currently_vending.product_name === product_name)
+            }
+            onClick={() => {
+              setLastVend(prod_ref);
+              act('vend', { vend: prod_ref });
+            }}
             disabled={!stock}
           >
             <Box color={product_color} bold>
-              Vend
+              {lastVend === prod_ref ? '✓ Sent' : 'Vend'}
             </Box>
           </Button>
         </>
