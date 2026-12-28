@@ -382,27 +382,5 @@
     transparent 5px
   );
 
-  .medical-category-panel {
-    border-left-color: rgba(220, 87, 119, 0.86);
-    border-color: rgba(190, 78, 107, 0.4);
-  }
 
-  .medical-category-tabs {
-    border-bottom-color: rgba(190, 78, 107, 0.4);
-  }
-
-  .medical-category-tab {
-    border-color: rgba(190, 78, 107, 0.42);
-
-    &.Button--selected,
-    &.Tabs__tab--selected {
-      background: linear-gradient(
-        180deg,
-        rgba(208, 91, 119, 0.95),
-        rgba(104, 34, 57, 0.98)
-      ) !important;
-      border-color: #f08ca2;
-      box-shadow: 0 0 9px rgba(220, 76, 112, 0.24);
-    }
-  }
 }
