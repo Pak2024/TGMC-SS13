@@ -2,7 +2,6 @@ import {
   Box,
   Button,
   Divider,
-  Icon,
   LabeledList,
   Modal,
   ProgressBar,
@@ -53,19 +52,13 @@ export const Vending = (props) => {
     ui_theme,
   } = data;
 
-  const isBlood = /Blood Dispenser/i.test(vendor_name);
-  const isMarineMed = /MarineMed/i.test(vendor_name);
   const medicalTheme = ui_theme === 'medical' || ui_theme === 'medical-blood';
-  const terminalClass = isBlood
-    ? 'theme-medical theme-medical-blood'
-    : medicalTheme
-      ? 'theme-medical'
-      : undefined;
-  const systemLabel = isBlood
-    ? 'HEMATOLOGY DISTRIBUTION'
-    : isMarineMed
-      ? 'FIELD MEDICAL LOGISTICS'
-      : 'PHARMACEUTICAL NETWORK';
+  const terminalClass =
+    ui_theme === 'medical-blood'
+      ? 'theme-medical theme-medical-blood'
+      : medicalTheme
+        ? 'theme-medical'
+        : undefined;
 
   const [showDesc, setShowDesc] = useLocalState('showDesc', null);
 
@@ -96,35 +89,6 @@ export const Vending = (props) => {
         )
       )}
       <Window.Content scrollable className={terminalClass}>
-        {medicalTheme && (
-          <Box className="medical-terminal-header">
-            <Stack align="center" justify="space-between">
-              <Stack.Item>
-                <Stack align="center">
-                  <Stack.Item>
-                    <Box className="medical-terminal-logo">
-                      <Icon name={isBlood ? 'tint' : 'medkit'} />
-                    </Box>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <Box className="medical-terminal-eyebrow">
-                      TERRAGOV // MEDICAL NETWORK
-                    </Box>
-                    <Box className="medical-terminal-title">{systemLabel}</Box>
-                    <Box className="medical-terminal-subtitle">
-                      AUTHORIZED DISPENSARY // STOCK MONITORING ACTIVE
-                    </Box>
-                  </Stack.Item>
-                </Stack>
-              </Stack.Item>
-              <Stack.Item>
-                <Box className="medical-terminal-status">
-                  <Box inline className="medical-terminal-status-dot" /> ONLINE
-                </Box>
-              </Stack.Item>
-            </Stack>
-          </Box>
-        )}
         <Section
           title={isBlood ? 'Blood inventory' : 'Select an item'}
           buttons={
@@ -146,8 +110,8 @@ export const Vending = (props) => {
           }
         >
           {tabs.length > 0 && (
-            <Section lineHeight={1.75} textAlign="center">
-              <Tabs>
+            <Section className="medical-category-panel" lineHeight={1.75} textAlign="center">
+              <Tabs className="medical-category-tabs">
                 <Stack wrap="wrap">
                   {tabs.map((tabname) => {
                     return (
@@ -158,6 +122,7 @@ export const Vending = (props) => {
                         key={tabname}
                       >
                         <Tabs.Tab
+                          className="medical-category-tab"
                           selected={tabname === selectedTab}
                           onClick={() => setSelectedTab(tabname)}
                         >
@@ -168,7 +133,7 @@ export const Vending = (props) => {
                   })}
                 </Stack>
               </Tabs>
-              <Divider />
+              <Divider className="medical-category-divider" />
             </Section>
           )}
           {!!(coin_records.length > 0) && <Premium />}
