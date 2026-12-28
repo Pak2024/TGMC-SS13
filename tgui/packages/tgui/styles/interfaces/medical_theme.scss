@@ -109,11 +109,25 @@
       box-shadow: 0 0 9px rgba(40, 220, 205, 0.24);
     }
 
-    &--selected {
+    &--selected,
+    &--selected:hover:not(.Button--disabled) {
       color: #ffffff;
-      background-color: rgba(25, 190, 180, 0.38) !important;
-      border-color: #54e3d6 !important;
-      box-shadow: 0 0 8px rgba(40, 220, 205, 0.2);
+      background-color: rgba(10, 142, 137, 0.72) !important;
+      border-color: #8afff1 !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(180, 255, 247, 0.12),
+        0 0 0 1px rgba(74, 238, 221, 0.38),
+        0 0 12px rgba(40, 220, 205, 0.42);
+      text-shadow: 0 0 6px rgba(225, 255, 251, 0.7);
+    }
+
+    &:active:not(.Button--disabled) {
+      transform: translateY(1px) scale(0.97);
+      background-color: rgba(4, 105, 104, 0.9) !important;
+      border-color: #c0fff8 !important;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.38),
+        0 0 10px rgba(40, 220, 205, 0.35);
     }
   }
 
@@ -228,9 +242,53 @@
     }
   }
 
+  .medical-toggle-button {
+    min-width: 150px;
+
+    &.Button--selected,
+    &.Button--selected:hover:not(.Button--disabled) {
+      color: #effffb;
+      background: linear-gradient(
+        180deg,
+        rgba(22, 157, 145, 0.94),
+        rgba(5, 91, 91, 0.98)
+      ) !important;
+      border-color: #9affee !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(220, 255, 249, 0.2),
+        0 0 0 1px rgba(63, 235, 211, 0.34),
+        0 0 12px rgba(35, 220, 197, 0.36);
+    }
+
+    &:active:not(.Button--disabled) {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+  }
+
   .medical-vend-button {
+    min-width: 52px;
     font-weight: bold;
     letter-spacing: 0.25px;
+
+    &.medical-vend-button--clicked,
+    &.medical-vend-button--clicked:hover:not(.Button--disabled) {
+      color: #effffb;
+      background: linear-gradient(
+        180deg,
+        rgba(22, 157, 145, 0.96),
+        rgba(5, 91, 91, 0.98)
+      ) !important;
+      border-color: #9affee !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(220, 255, 249, 0.18),
+        0 0 10px rgba(35, 220, 197, 0.34);
+    }
+
+    &:active:not(.Button--disabled) {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
   }
 
   .medical-info-button {
@@ -282,9 +340,11 @@
       box-shadow: 0 0 9px rgba(210, 60, 90, 0.2);
     }
 
-    &--selected {
-      background-color: rgba(185, 42, 73, 0.34) !important;
-      border-color: #e66b83 !important;
+    &--selected,
+    &--selected:hover:not(.Button--disabled) {
+      background-color: rgba(145, 34, 61, 0.78) !important;
+      border-color: #ff9cad !important;
+      box-shadow: 0 0 11px rgba(220, 76, 112, 0.4);
     }
   }
 }
@@ -372,49 +432,45 @@
 
   .medical-category-tab {
     position: relative;
-    min-height: 30px;
-    padding: 5px 12px;
-    border: 1px solid rgba(62, 205, 196, 0.42);
-    border-radius: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(26, 102, 109, 0.72),
-      rgba(7, 43, 51, 0.96)
-    );
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid rgba(62, 205, 196, 0.34);
+    border-radius: 3px;
+    background: rgba(8, 48, 54, 0.72);
     color: #a7deda;
     font-weight: bold;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.15px;
     text-transform: uppercase;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
     transition:
-      color 0.16s ease,
-      background 0.16s ease,
-      filter 0.16s ease,
-      transform 0.16s ease;
+      color 0.14s ease,
+      background-color 0.14s ease,
+      border-color 0.14s ease,
+      box-shadow 0.14s ease,
+      transform 0.1s ease;
 
     &:hover:not(.Button--disabled) {
       color: #f0fffd;
-      background: linear-gradient(
-        180deg,
-        rgba(38, 157, 158, 0.92),
-        rgba(9, 75, 82, 0.98)
-      );
-      filter: drop-shadow(0 0 5px rgba(48, 224, 210, 0.34));
+      background-color: rgba(28, 145, 140, 0.34);
+      border-color: rgba(95, 232, 219, 0.78);
+      box-shadow: 0 0 7px rgba(48, 224, 210, 0.2);
     }
 
     &.Button--selected,
-    &.Tabs__tab--selected {
+    &.Tabs__tab--selected,
+    &.Button--selected:hover:not(.Button--disabled) {
       color: #f2fffd;
       border-color: #79f2e5;
-      background: linear-gradient(
-        180deg,
-        rgba(89, 220, 207, 0.95),
-        rgba(15, 113, 117, 0.98)
-      ) !important;
+      background: rgba(18, 126, 123, 0.72) !important;
       box-shadow:
-        inset 0 0 10px rgba(210, 255, 249, 0.18),
-        0 0 9px rgba(46, 220, 207, 0.26);
-      text-shadow: 0 0 6px rgba(220, 255, 250, 0.55);
+        inset 0 0 0 1px rgba(210, 255, 249, 0.12),
+        0 0 8px rgba(46, 220, 207, 0.24);
+      text-shadow: 0 0 5px rgba(220, 255, 250, 0.45);
+    }
+
+    &:active:not(.Button--disabled) {
+      transform: translateY(1px);
+      background: rgba(5, 91, 91, 0.95) !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
     }
   }
 
