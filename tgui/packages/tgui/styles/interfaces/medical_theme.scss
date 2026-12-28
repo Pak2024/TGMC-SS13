@@ -93,41 +93,25 @@
   }
 
   .Button {
-    color: #a9e8e3;
-    border: 1px solid rgba(50, 205, 193, 0.3);
-    border-radius: 3px;
-    transition:
-      background-color 0.16s ease,
-      border-color 0.16s ease,
-      box-shadow 0.16s ease,
-      transform 0.16s ease;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: none;
+    transition: background-color 0.12s ease, transform 0.08s ease;
 
     &:hover:not(.Button--disabled) {
-      color: #ffffff;
-      background-color: rgba(28, 195, 184, 0.32);
-      border-color: #55e4d7;
-      box-shadow: 0 0 9px rgba(40, 220, 205, 0.24);
+      background-color: rgba(28, 195, 184, 0.28);
+      box-shadow: none;
     }
 
     &--selected,
     &--selected:hover:not(.Button--disabled) {
-      color: #ffffff;
-      background-color: rgba(10, 142, 137, 0.72) !important;
-      border-color: #8afff1 !important;
-      box-shadow:
-        inset 0 0 0 1px rgba(180, 255, 247, 0.12),
-        0 0 0 1px rgba(74, 238, 221, 0.38),
-        0 0 12px rgba(40, 220, 205, 0.42);
-      text-shadow: 0 0 6px rgba(225, 255, 251, 0.7);
+      background-color: rgba(22, 190, 179, 0.38) !important;
+      box-shadow: none;
     }
 
     &:active:not(.Button--disabled) {
-      transform: translateY(1px) scale(0.97);
-      background-color: rgba(4, 105, 104, 0.9) !important;
-      border-color: #c0fff8 !important;
-      box-shadow:
-        inset 0 2px 6px rgba(0, 0, 0, 0.38),
-        0 0 10px rgba(40, 220, 205, 0.35);
+      transform: translateY(1px);
+      box-shadow: none;
     }
   }
 
@@ -244,51 +228,12 @@
 
   .medical-toggle-button {
     min-width: 150px;
-
-    &.Button--selected,
-    &.Button--selected:hover:not(.Button--disabled) {
-      color: #effffb;
-      background: linear-gradient(
-        180deg,
-        rgba(22, 157, 145, 0.94),
-        rgba(5, 91, 91, 0.98)
-      ) !important;
-      border-color: #9affee !important;
-      box-shadow:
-        inset 0 0 0 1px rgba(220, 255, 249, 0.2),
-        0 0 0 1px rgba(63, 235, 211, 0.34),
-        0 0 12px rgba(35, 220, 197, 0.36);
-    }
-
-    &:active:not(.Button--disabled) {
-      transform: translateY(1px) scale(0.98);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
   }
 
   .medical-vend-button {
     min-width: 52px;
     font-weight: bold;
     letter-spacing: 0.25px;
-
-    &.medical-vend-button--clicked,
-    &.medical-vend-button--clicked:hover:not(.Button--disabled) {
-      color: #effffb;
-      background: linear-gradient(
-        180deg,
-        rgba(22, 157, 145, 0.96),
-        rgba(5, 91, 91, 0.98)
-      ) !important;
-      border-color: #9affee !important;
-      box-shadow:
-        inset 0 0 0 1px rgba(220, 255, 249, 0.18),
-        0 0 10px rgba(35, 220, 197, 0.34);
-    }
-
-    &:active:not(.Button--disabled) {
-      transform: translateY(1px) scale(0.96);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
   }
 
   .medical-info-button {
@@ -352,25 +297,30 @@
 
 /* Medical terminal layout refinements */
 .theme-medical {
-  background-color: #07191e;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(20, 125, 125, 0.2), transparent 68%),
-    linear-gradient(145deg, rgba(8, 43, 49, 0.98), rgba(4, 20, 26, 0.99));
-  color: #d9f1ef;
+  background-color: hsl(184, 20%, 8.8%);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(black, 0.15),
+    rgba(black, 0.15) 1px,
+    transparent 2.5px,
+    transparent 5px
+  );
 
   /* Window.Content is the root element in this interface. Keep the empty
      lower area in the same medical palette instead of exposing the grey base. */
   &.Layout__content,
   &.Layout__content--scrollable {
     min-height: 100%;
-    background-color: #07191e;
-    background-image:
-      linear-gradient(rgba(65, 205, 197, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(65, 205, 197, 0.035) 1px, transparent 1px),
-      radial-gradient(ellipse at 50% 0%, rgba(20, 125, 125, 0.2), transparent 68%),
-      linear-gradient(145deg, #0a2930, #06171c 72%);
-    background-size: 20px 20px, 20px 20px, 100% 100%, 100% 100%;
-    background-attachment: local;
+    background-color: hsl(184, 20%, 8.8%);
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(black, 0.15),
+      rgba(black, 0.15) 1px,
+      transparent 2.5px,
+      transparent 5px
+    );
+    background-size: 100%, 100%;
+    background-position: center, center;
   }
 
   .Section {
@@ -402,81 +352,8 @@
   }
 
   .medical-category-panel {
-    position: relative;
     margin-top: 5px;
     margin-bottom: 9px;
-    padding: 6px 7px 8px;
-    overflow: visible;
-    border: 1px solid rgba(62, 206, 200, 0.34);
-    border-left: 3px solid rgba(63, 220, 209, 0.8);
-    border-radius: 3px;
-    background:
-      linear-gradient(105deg, rgba(14, 76, 83, 0.48), rgba(4, 25, 31, 0.9)),
-      repeating-linear-gradient(
-        135deg,
-        rgba(72, 207, 198, 0.035) 0,
-        rgba(72, 207, 198, 0.035) 1px,
-        transparent 1px,
-        transparent 9px
-      );
-    box-shadow:
-      inset 0 0 14px rgba(23, 170, 164, 0.08),
-      0 2px 8px rgba(0, 0, 0, 0.2);
-  }
-
-  .medical-category-tabs {
-    display: block;
-    padding: 3px 2px 8px;
-    border-bottom: 1px solid rgba(75, 214, 205, 0.38);
-  }
-
-  .medical-category-tab {
-    position: relative;
-    min-height: 28px;
-    padding: 4px 10px;
-    border: 1px solid rgba(62, 205, 196, 0.34);
-    border-radius: 3px;
-    background: rgba(8, 48, 54, 0.72);
-    color: #a7deda;
-    font-weight: bold;
-    letter-spacing: 0.15px;
-    text-transform: uppercase;
-    transition:
-      color 0.14s ease,
-      background-color 0.14s ease,
-      border-color 0.14s ease,
-      box-shadow 0.14s ease,
-      transform 0.1s ease;
-
-    &:hover:not(.Button--disabled) {
-      color: #f0fffd;
-      background-color: rgba(28, 145, 140, 0.34);
-      border-color: rgba(95, 232, 219, 0.78);
-      box-shadow: 0 0 7px rgba(48, 224, 210, 0.2);
-    }
-
-    &.Button--selected,
-    &.Tabs__tab--selected,
-    &.Button--selected:hover:not(.Button--disabled) {
-      color: #f2fffd;
-      border-color: #79f2e5;
-      background: rgba(18, 126, 123, 0.72) !important;
-      box-shadow:
-        inset 0 0 0 1px rgba(210, 255, 249, 0.12),
-        0 0 8px rgba(46, 220, 207, 0.24);
-      text-shadow: 0 0 5px rgba(220, 255, 250, 0.45);
-    }
-
-    &:active:not(.Button--disabled) {
-      transform: translateY(1px);
-      background: rgba(5, 91, 91, 0.95) !important;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
-    }
-  }
-
-  .medical-category-divider {
-    margin-top: 8px;
-    border-top: 1px solid rgba(78, 210, 201, 0.26);
   }
 
   .medical-product-row {
@@ -496,10 +373,14 @@
 
 /* The blood dispenser shares the same dark teal shell; only its accents differ. */
 .theme-medical-blood {
-  background-color: #07191e;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(125, 35, 62, 0.17), transparent 68%),
-    linear-gradient(145deg, rgba(8, 43, 49, 0.98), rgba(4, 20, 26, 0.99));
+  background-color: hsl(184, 20%, 8.8%);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(black, 0.15),
+    rgba(black, 0.15) 1px,
+    transparent 2.5px,
+    transparent 5px
+  );
 
   .medical-category-panel {
     border-left-color: rgba(220, 87, 119, 0.86);
