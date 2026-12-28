@@ -90,7 +90,7 @@ export const Vending = (props) => {
       )}
       <Window.Content scrollable className={terminalClass}>
         <Section
-          title={isBlood ? 'Blood inventory' : 'Select an item'}
+          title={ui_theme === 'medical-blood' ? 'Blood inventory' : 'Select an item'}
           buttons={
             <>
               <Button
