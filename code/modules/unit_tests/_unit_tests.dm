@@ -70,6 +70,7 @@
 #include "focus_only_tests.dm"
 #include "font_awesome_icons.dm"
 #include "implanting.dm"
+#include "item_motion.dm"
 #include "item_variant_test.dm"
 #include "keybinding_init.dm"
 #include "map_templates.dm"

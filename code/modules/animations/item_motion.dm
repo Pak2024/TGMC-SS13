@@ -170,7 +170,6 @@
 	rock = 1
 	lift = 3
 
-#undef ITEM_MOTION_TAG
 
 /datum/item_motion/rolling
 	travel = 12.5
@@ -323,3 +322,5 @@
 	else if(istype(floor, /turf/open/beach/sand) || istype(floor, /turf/open/floor/plating/ironsand) || istype(floor, /turf/open/floor/plating/ground))
 		travel *= 0.5
 		rebound *= 0.3
+
+#undef ITEM_MOTION_TAG
