@@ -43,6 +43,8 @@
 	/// Falloff of our explosion, aka distance, by the formula of power / falloff
 	var/falloff = 30
 	var/overlay_type = "red"
+	///The actual timer for the grenade
+	var/det_timer
 
 /obj/item/explosive/grenade/Initialize(mapload)
 	. = ..()
@@ -50,6 +52,9 @@
 
 /obj/item/explosive/grenade/attack_self(mob/user)
 	if(active)
+		return
+	if(HAS_TRAIT(user, TRAIT_KNIGHT))
+		balloon_alert(user, "blocked by knight module")
 		return
 
 	if(!user.dextrous)
@@ -100,12 +105,12 @@
 
 	icon_state = initial(icon_state) + "_active"
 	active = TRUE
-	playsound(loc, pick(arm_sound), 30, 1, 6)
+	playsound(loc, pick(arm_sound), 30, TRUE, SHORT_SOUND_RANGE)
 	if(dangerous)
 		GLOB.round_statistics.grenades_thrown++
 		SSblackbox.record_feedback(FEEDBACK_TALLY, "round_statistics", 1, "grenades_thrown")
 		update_icon()
-	addtimer(CALLBACK(src, PROC_REF(prime)), det_time)
+	det_timer = addtimer(CALLBACK(src, PROC_REF(prime)), det_time, TIMER_STOPPABLE)
 	notify_ai_hazard()
 	return TRUE
 
@@ -123,8 +128,9 @@
 			idiot.visible_message(span_danger("[idiot]'s hand is blown into tiny pieces by [src]!"),
 			span_userdanger("You feel incredible pain and stupidity as [src] blows your hand up."))
 			idiot.emote("scream")
-			var/datum/personal_statistics/personal_statistics = GLOB.personal_statistics_list[idiot.ckey]
-			personal_statistics.grenade_hand_delimbs ++
+			if(idiot.ckey)
+				var/datum/personal_statistics/personal_statistics = GLOB.personal_statistics_list[idiot.ckey]
+				personal_statistics.grenade_hand_delimbs ++
 	cell_explosion(loc, power = src.power, falloff = src.falloff)
 	qdel(src)
 
@@ -137,6 +143,15 @@
 	playsound(thrower, throw_sound, 25, 1, 6)
 
 /obj/item/explosive/grenade/throw_impact(atom/hit_atom, speed, bounce)
+	if(active && try_erp_ads_intercept(hit_atom, src, FLOOR(GLOB.ads_intercept_range / 2, 1), 0.1, 3))
+		qdel(src)
+		return
 	. = ..()
 	if(groundhit_sound_is_playable)
 		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, pick(groundhit_sound), 20, 1, 9), 0.1 SECONDS)
+
+/obj/item/explosive/grenade/smokebomb/cloak/som
+	name = "\improper S30-C smoke grenade"
+	desc = "A sophisticated version of the S30-S with a slighty improved smoke screen payload. It's set to detonate in 2 seconds."
+	icon_state = "grenade_cloak_som"
+	worn_icon_state = "grenade_cloak_som"

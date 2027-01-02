@@ -17,7 +17,7 @@
 		if(INTENT_HELP)
 			if(on_fire && human_user != src)
 				fire_stacks = max(fire_stacks - 1, 0)
-				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, 1, 7)
+				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, TRUE, SHORT_SOUND_RANGE)
 				human_user.visible_message(span_danger("[human_user] tries to put out the fire on [src]!"), \
 					span_warning("You try to put out the fire on [src]!"), null, 5)
 				if(fire_stacks <= 0)
@@ -32,13 +32,21 @@
 
 			var/datum/status_effect/stacking/melting_fire/burning = has_status_effect(STATUS_EFFECT_MELTING_FIRE)
 			if(burning)
-				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, 1, 7)
+				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, TRUE, SHORT_SOUND_RANGE)
 				human_user.visible_message(span_danger("[human_user] tries to put out the fire on [src]!"), \
 				span_warning("You try to put out the fire on [src]!"), null, 5)
 				burning.add_stacks(-2)
 				if(QDELETED(burning))
 					human_user.visible_message(span_danger("[human_user] has successfully extinguished the fire on [src]!"), \
 					span_notice("You extinguished the fire on [src]."), null, 5)
+				return TRUE
+
+			if(stat == DEAD && human_user.zone_selected == BODY_ZONE_PRECISE_EYES && can_auto_blink() && pupil_icon)
+				if(lids_closed)
+					to_chat(human_user, span_notice("Глаза уже закрыты."))
+					return TRUE
+				set_lids(TRUE)
+				human_user.visible_message(span_notice("[human_user] бережно закрывает глаза погибшему ([src])."), span_notice("Вы бережно закрываете глаза погибшему ([src])."))
 				return TRUE
 
 			if(health >= get_crit_threshold())
@@ -112,7 +120,7 @@
 
 			if(!human_user.melee_damage || !target_zone)
 				human_user.do_attack_animation(src)
-				playsound(loc, attack.miss_sound, 25, TRUE)
+				playsound(loc, attack.miss_sound, 25, TRUE, MEDIUM_SOUND_RANGE)
 				visible_message(span_danger("[human_user] [attack_verb] at [src], but misses!"), null, null, 5)
 				log_combat(human_user, src, "[attack_verb]", "(missed)")
 				if(!human_user.mind?.bypass_ff && !mind?.bypass_ff && human_user.faction == faction)
@@ -127,7 +135,7 @@
 			if(!lying_angle)
 				damage = rand(1, max_dmg)
 
-			playsound(loc, attack.attack_sound, 25, TRUE)
+			playsound(loc, attack.attack_sound, 25, TRUE, MEDIUM_SOUND_RANGE)
 
 			visible_message(span_danger("[human_user] [attack_verb] [src]!"), null, null, 5)
 			var/list/hit_report = list()
@@ -180,7 +188,7 @@
 
 			if(randn <= 25)
 				apply_effect(modify_by_armor(6 SECONDS, MELEE, def_zone = target_zone), EFFECT_PARALYZE)
-				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, 1, 7)
+				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, TRUE, SHORT_SOUND_RANGE)
 				visible_message(span_danger("[human_user] pushes [src] over!"), null, null, 5)
 				log_combat(human_user, src, "pushed")
 				return
@@ -193,12 +201,12 @@
 				else
 					drop_held_item()
 					visible_message(span_danger("[human_user] disarms [src]!"), null, null, 5)
-				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, 1, 7)
+				playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, TRUE, SHORT_SOUND_RANGE)
 				log_combat(user, src, "disarmed")
 				return
 
 
-			playsound(loc, 'sound/weapons/punchmiss.ogg', 25, 1, 7)
+			playsound(loc, 'sound/weapons/punchmiss.ogg', 25, TRUE, MEDIUM_SOUND_RANGE)
 			visible_message(span_danger("[human_user] attempts to disarm [src]!"), null, null, 5)
 			log_combat(human_user, src, "missed a disarm")
 
@@ -207,6 +215,13 @@
 
 
 /mob/living/carbon/human/help_shake_act(mob/living/carbon/M)
+	if(M != src && stat == CONSCIOUS && eye_nap)
+		M.visible_message(span_notice("[M] тормошит [src], чтобы разбудить!"), span_notice("Вы тормошите [src], чтобы разбудить!"))
+		playsound(loc, 'sound/weapons/thudswoosh.ogg', 25, TRUE, SHORT_SOUND_RANGE)
+		release_eyes()
+		if(can_auto_blink())
+			animate_lids(TRUE, 1, 6)
+		return TRUE
 	if(src == M)
 		if(holo_card_color) //if we have a triage holocard printed on us, we remove it.
 			holo_card_color = null

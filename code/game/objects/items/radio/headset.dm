@@ -170,8 +170,10 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 	var/mob/living/carbon/human/wearer = null
 	var/headset_hud_on = FALSE
 	var/sl_direction = FALSE
-	///The type of minimap this headset gives access to
+	/// The type of minimap this headset gives access to
 	var/datum/action/minimap/minimap_type = /datum/action/minimap/marine
+	/// The squad network this headset's camera is currently on
+	var/squad_network
 
 /obj/item/radio/headset/mainship/Initialize(mapload)
 	. = ..()
@@ -188,8 +190,7 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 		RegisterSignals(user, list(COMSIG_MOB_REVIVE, COMSIG_MOB_DEATH, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_HUMAN_DEATH_STAGE_CHANGE), PROC_REF(update_minimap_icon))
 	if(camera)
 		camera.c_tag = user.name
-		if(user.assigned_squad)
-			camera.network |= lowertext(user.assigned_squad.name)
+		set_squad_camera_network(user.assigned_squad)
 	possibly_deactivate_in_loc()
 	return ..()
 
@@ -201,6 +202,20 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 		user.ex_act(EXPLODE_LIGHT)
 	qdel(src)
 
+/**
+ * Points this headset's camera at a squad's camera network, dropping whichever network it was on before.
+ * Pass null to take the camera off its squad network entirely.
+ * Called on equip/drop and whenever the wearer joins or leaves a squad, so a transferred marine shows up on the right squad leader's tablet.
+ */
+/obj/item/radio/headset/mainship/proc/set_squad_camera_network(datum/squad/new_squad)
+	if(!camera)
+		return
+	if(squad_network)
+		camera.network -= squad_network
+	squad_network = new_squad ? lowertext(new_squad.name) : null
+	if(squad_network)
+		camera.network |= squad_network
+
 /obj/item/radio/headset/mainship/dropped(mob/living/carbon/human/user)
 	if(istype(user) && headset_hud_on)
 		disable_squadhud()
@@ -210,8 +225,7 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 		squadhud = null
 	if(camera)
 		camera.c_tag = "Unknown"
-		if(user.assigned_squad)
-			camera.network -= lowertext(user.assigned_squad.name)
+		set_squad_camera_network(null)
 	UnregisterSignal(user, list(COMSIG_MOB_DEATH, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_MOB_REVIVE, COMSIG_HUMAN_DEATH_STAGE_CHANGE))
 	return ..()
 
@@ -365,7 +379,7 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 	if(!can_interact(usr))
 		return FALSE
 
-	interact(usr)
+	ui_interact(usr)
 
 
 /obj/item/radio/headset/mainship/can_interact(mob/user)
@@ -379,41 +393,32 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 	return TRUE
 
 
+/obj/item/radio/headset/mainship/ui_data(mob/user)
+	. = ..()
+	.["headset"] = TRUE
+	.["headsetHudOn"] = headset_hud_on
+	.["slDirection"] = sl_direction
 
-/obj/item/radio/headset/mainship/interact(mob/user)
+
+/obj/item/radio/headset/mainship/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
 
-	var/dat = {"
-	<b><A href='byond://?src=[text_ref(src)];headset_hud_on=1'>Squad HUD: [headset_hud_on ? "On" : "Off"]</A></b><BR>
-	<BR>
-	<b><A href='byond://?src=[text_ref(src)];sl_direction=1'>Squad Leader Directional Indicator: [sl_direction ? "On" : "Off"]</A></b><BR>
-	<BR>"}
+	switch(action)
+		if("headset_hud")
+			if(headset_hud_on)
+				disable_squadhud()
+			else
+				enable_squadhud()
+			. = TRUE
 
-	var/datum/browser/popup = new(user, "radio")
-	popup.set_content(dat)
-	popup.open()
-
-
-/obj/item/radio/headset/mainship/Topic(href, href_list)
-	. = ..()
-	if(.)
-		return
-
-	if(href_list["headset_hud_on"])
-		if(headset_hud_on)
-			disable_squadhud()
-		else
-			enable_squadhud()
-
-	if(href_list["sl_direction"])
-		if(sl_direction)
-			disable_sl_direction()
-		else
-			enable_sl_direction()
-
-	updateUsrDialog()
+		if("sl_direction")
+			if(sl_direction)
+				disable_sl_direction()
+			else
+				enable_sl_direction()
+			. = TRUE
 
 
 /obj/item/radio/headset/mainship/st
@@ -501,12 +506,23 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 
 /obj/item/radio/headset/mainship/marine
 	keyslot = /obj/item/encryptionkey/general
+	var/squad_channel
+	var/squad_radio_freq
+
+/obj/item/radio/headset/mainship/marine/recalculateChannels()
+	. = ..()
+	if(squad_channel)
+		channels -= squad_channel
+		channels = list("[squad_channel]" = TRUE) + channels
+		secure_radio_connections[squad_channel] = add_radio(src, squad_radio_freq)
 
 /obj/item/radio/headset/mainship/marine/Initialize(mapload, datum/squad/squad, rank)
 	if(squad)
 		icon_state = "headset_marine_[lowertext(squad.name)]"
 		var/dat = "marine [lowertext(squad.name)]"
-		frequency = squad.radio_freq
+		frequency = FREQ_COMMON
+		squad_channel = squad.name
+		squad_radio_freq = squad.radio_freq
 		if(ispath(rank, /datum/job/terragov/squad/leader))
 			dat += " leader"
 			keyslot2 = /obj/item/encryptionkey/squadlead
@@ -519,17 +535,25 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 			dat += " corpsman"
 			keyslot2 = /obj/item/encryptionkey/med
 		name = dat + " radio headset"
+	else if(istype(src, /obj/item/radio/headset/mainship/marine/delta))
+		squad_channel = RADIO_CHANNEL_DELTA
+		squad_radio_freq = FREQ_DELTA
+	else if(istype(src, /obj/item/radio/headset/mainship/marine/charlie))
+		squad_channel = RADIO_CHANNEL_CHARLIE
+		squad_radio_freq = FREQ_CHARLIE
+	else if(istype(src, /obj/item/radio/headset/mainship/marine/bravo))
+		squad_channel = RADIO_CHANNEL_BRAVO
+		squad_radio_freq = FREQ_BRAVO
+	else if(istype(src, /obj/item/radio/headset/mainship/marine/alpha))
+		squad_channel = RADIO_CHANNEL_ALPHA
+		squad_radio_freq = FREQ_ALPHA
 	return ..()
 
 /obj/item/radio/headset/mainship/marine/alpha
 	name = "marine alpha radio headset"
 	icon_state = "headset_marine_alpha"
-	frequency = FREQ_ALPHA //default frequency is alpha squad channel, not FREQ_COMMON
+	frequency = FREQ_COMMON
 	minimap_type = /datum/action/minimap/marine
-
-/obj/item/radio/headset/mainship/marine/alpha/LateInitialize()
-	. = ..()
-	camera.network += list("alpha")
 
 
 /obj/item/radio/headset/mainship/marine/alpha/lead
@@ -552,12 +576,8 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 /obj/item/radio/headset/mainship/marine/bravo
 	name = "marine bravo radio headset"
 	icon_state = "headset_marine_bravo"
-	frequency = FREQ_BRAVO
+	frequency = FREQ_COMMON
 	minimap_type = /datum/action/minimap/marine
-
-/obj/item/radio/headset/mainship/marine/bravo/LateInitialize()
-	. = ..()
-	camera.network += list("bravo")
 
 
 /obj/item/radio/headset/mainship/marine/bravo/lead
@@ -580,12 +600,8 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 /obj/item/radio/headset/mainship/marine/charlie
 	name = "marine charlie radio headset"
 	icon_state = "headset_marine_charlie"
-	frequency = FREQ_CHARLIE
+	frequency = FREQ_COMMON
 	minimap_type = /datum/action/minimap/marine
-
-/obj/item/radio/headset/mainship/marine/charlie/LateInitialize()
-	. = ..()
-	camera.network += list("charlie")
 
 
 /obj/item/radio/headset/mainship/marine/charlie/lead
@@ -609,12 +625,8 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 /obj/item/radio/headset/mainship/marine/delta
 	name = "marine delta radio headset"
 	icon_state = "headset_marine_delta"
-	frequency = FREQ_DELTA
+	frequency = FREQ_COMMON
 	minimap_type = /datum/action/minimap/marine
-
-/obj/item/radio/headset/mainship/marine/delta/LateInitialize()
-	. = ..()
-	camera.network += list("delta")
 
 
 /obj/item/radio/headset/mainship/marine/delta/lead

@@ -8,6 +8,7 @@
 	)
 	icon_state = "firstaid"
 	base_icon_state = "firstaid"
+	storage_type = /datum/storage/firstaid
 	w_class = WEIGHT_CLASS_BULKY
 	throw_speed = 2
 	throw_range = 8
@@ -249,6 +250,17 @@
 		new pill_type_to_fill(src)
 	update_icon(UPDATE_OVERLAYS)
 
+/obj/item/storage/pill_bottle/proc/has_factory_contents()
+	if(!pill_type_to_fill || !storage_datum || !length(contents) || length(contents) != storage_datum.max_storage_space)
+		return FALSE
+	for(var/atom/movable/content AS in contents)
+		if(content.type != pill_type_to_fill || QDELETED(content))
+			return FALSE
+		var/obj/item/reagent_containers/pill/pill = content
+		if(!pill.reagents || length(pill.reagents.reagent_list) != length(pill.list_reagents) || !pill.has_initial_reagents())
+			return FALSE
+	return TRUE
+
 /obj/item/storage/pill_bottle/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/reagent_containers/hypospray))
 		var/obj/item/reagent_containers/hypospray/hypospray = I
@@ -317,7 +329,7 @@
 	if(!description_overlay)
 		return
 	var/mutable_appearance/desc = mutable_appearance('icons/misc/12x12.dmi')
-	desc.pixel_x = 16
+	desc.pixel_w = 16
 	desc.maptext = MAPTEXT(description_overlay)
 	desc.maptext_width = 16
 	. += desc
@@ -626,6 +638,7 @@
 	icon = 'icons/obj/items/storage/firstaid.dmi'
 	volume = 30
 	reagent_flags = null
+	greyscale_config = null
 
 /obj/item/reagent_containers/hypospray/autoinjector/pen/tramadol
 	name = "Tramadol pen"

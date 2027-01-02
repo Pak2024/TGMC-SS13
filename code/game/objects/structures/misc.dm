@@ -74,7 +74,7 @@
 
 		reagents.trans_to(I, 5)
 		to_chat(user, span_notice("You wet [I] in [src]."))
-		playsound(loc, 'sound/effects/slosh.ogg', 25, 1)
+		playsound(loc, 'sound/effects/slosh.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 
 /obj/structure/shipmast
 	name = "Ships Mast"
@@ -219,7 +219,7 @@
 	AddElement(/datum/element/connect_loc, connections)
 
 /obj/structure/stairs/footstep_override(atom/movable/source, list/footstep_overrides)
-	footstep_overrides[FOOTSTEP_CATWALK] = layer
+	footstep_overrides[FOOTSTEP_CATWALK] = get_footstep_layer(layer, plane)
 
 //stand alone stairs
 /obj/structure/stairs/edge

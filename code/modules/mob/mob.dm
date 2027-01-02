@@ -14,6 +14,8 @@
 		client = null
 	clear_fullscreens()
 	if(mind)
+		if(mind.current == src)
+			mind.current = null
 		mind = null
 	if(hud_used)
 		QDEL_NULL(hud_used)
@@ -203,13 +205,15 @@
 		range = hearing_distance
 	if(audible_message_flags & EMOTE_MESSAGE)
 		message = "[emote_prefix]<b>[src]</b> [message]"
-	for(var/mob/M in get_hearers_in_view(range, src))
+	var/list/listeners = get_hearers_in_view(range, src)
+	for(var/mob/M in listeners)
 		var/msg = message
 		if(self_message && M == src)
 			msg = self_message
 		if(audible_message_flags & EMOTE_MESSAGE && rc_vc_msg_prefs_check(M, audible_message_flags) && !isdeaf(M))
 			M.create_chat_message(src, raw_message = raw_msg, runechat_flags = audible_message_flags)
 		M.show_message(msg, EMOTE_AUDIBLE, deaf_message, EMOTE_VISIBLE)
+	return listeners
 
 
 /**
@@ -850,7 +854,7 @@
 /// Updates the grab state of the mob and updates movespeed
 /mob/setGrabState(newstate)
 	. = ..()
-	if(isnull(.))
+	if(!.)
 		return
 	if(grab_state == GRAB_PASSIVE)
 		remove_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE)
@@ -859,10 +863,10 @@
 
 /mob/set_throwing(new_throwing)
 	. = ..()
-	if(isnull(.))
+	if(!.)
 		return
 	if(throwing)
-		ADD_TRAIT(src, TRAIT_IMMOBILE, THROW_TRAIT)
+		ADD_TRAIT(src, TRAIT_IMMOBILE, THROW_TRAIT) // Prevents moving during the throw.
 	else
 		REMOVE_TRAIT(src, TRAIT_IMMOBILE, THROW_TRAIT)
 

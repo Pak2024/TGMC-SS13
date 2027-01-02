@@ -112,7 +112,7 @@ There are several things that need to be remembered:
 		else
 			return
 
-	appearance.pixel_y += final_offset
+	appearance.pixel_z += final_offset
 	return appearance
 
 /**
@@ -341,7 +341,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	if(stand_icon)
 		qdel(stand_icon)
 
-	stand_icon = new(species.icon_template ? species.icon_template : 'icons/mob/human.dmi',"blank")
+	stand_icon = species.icon_template ? icon(species.icon_template, "blank") : icon('icons/mob/human.dmi', "")
 
 	var/icon_key = "[species.race_key][g][ethnicity]"
 	for(var/datum/limb/part in limbs)
@@ -438,12 +438,18 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	//END CACHED ICON GENERATION.
 
 	stand_icon.Blend(base_icon,ICON_OVERLAY)
+	for(var/datum/limb/part in limbs)
+		if(part.tattoo && !(part.limb_status & (LIMB_DESTROYED|LIMB_ROBOT)))
+			stand_icon.Blend(part.tattoo, ICON_OVERLAY)
 
+	pupil_icon = null
 	if(has_head)
-		//Eyes
 		var/icon/eyes = new/icon('icons/mob/human_face.dmi', species.eyes)
 		eyes.Blend(rgb(r_eyes, g_eyes, b_eyes), ICON_ADD)
-		stand_icon.Blend(eyes, ICON_OVERLAY)
+		if(has_eyelids())
+			pupil_icon = eyes
+		else if(!istype(species, /datum/species/human))
+			stand_icon.Blend(eyes, ICON_OVERLAY)
 
 		//Mouth	(lipstick!)
 		if(makeup_style && (species?.species_flags & HAS_LIPS))	//skeletons are allowed to wear lipstick no matter what you think, agouri.
@@ -454,6 +460,8 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 		stand_icon.Blend(new /icon('icons/mob/human.dmi', "underwear_[underwear]_[gender]"), ICON_OVERLAY)
 		stand_icon.Blend(new /icon('icons/mob/human.dmi', "undershirt_[undershirt]_[gender]"), ICON_OVERLAY)
 
+	if(!pupil_icon && eyes_held_closed)
+		release_eyes()
 	update_bodyparts()
 	species?.update_body(src)
 
@@ -547,8 +555,16 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 ///snowflake replacement handling since we don't have tg's proper handling of individual body parts as overlays
 /mob/living/carbon/human/proc/update_bodyparts()
 	remove_overlay(BODYPARTS_LAYER)
-	overlays_standing[BODYPARTS_LAYER] = image(icon=stand_icon, layer=-BODYPARTS_LAYER)
+	overlays_standing[BODYPARTS_LAYER] = image(icon=stand_icon, icon_state="", layer=-BODYPARTS_LAYER)
 	apply_overlay(BODYPARTS_LAYER)
+	update_pupils()
+
+/mob/living/carbon/human/proc/update_pupils()
+	remove_overlay(HUMAN_PUPILS_LAYER)
+	if(lids_closed || !pupil_icon)
+		return
+	overlays_standing[HUMAN_PUPILS_LAYER] = image(icon=pupil_icon, icon_state="", layer=-BODYPARTS_LAYER + 0.1)
+	apply_overlay(HUMAN_PUPILS_LAYER)
 
 /mob/living/carbon/human/update_inv_w_uniform()
 	remove_overlay(UNIFORM_LAYER)
@@ -789,7 +805,11 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 /mob/living/carbon/human/update_fire()
 	remove_overlay(FIRE_LAYER)
 	if(!on_fire)
+		set_light_on(FALSE)
 		return
+	var/fire_light_range = clamp(3 + max(fire_stacks - 5, 0) / 10, 3, 4.5)
+	set_light_range_power_color(fire_light_range, 2, LIGHT_COLOR_FLAME)
+	set_light_on(TRUE)
 	overlays_standing[FIRE_LAYER] = mutable_appearance('icons/mob/OnFire.dmi', fire_stacks < 15 ? "Standing_weak" : "Standing_medium", -FIRE_LAYER)
 	apply_overlay(FIRE_LAYER)
 

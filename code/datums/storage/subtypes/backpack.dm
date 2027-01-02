@@ -14,6 +14,12 @@
 			return TRUE
 	return FALSE
 
+/datum/storage/backpack/New(atom/parent)
+	. = ..()
+	set_holdable(storage_type_limits_list = list(
+		/obj/item/storage/firstaid,
+	))
+
 /datum/storage/backpack/holding
 	max_w_class = WEIGHT_CLASS_BULKY
 	max_storage_space = 28
@@ -73,13 +79,32 @@
 		cant_hold_list = list(/obj/item/matter_ammo_box)
 	)
 
+/datum/storage/backpack/dispenser/can_open(mob/user)
+	var/obj/item/dispenser = parent
+	if(!CHECK_BITFIELD(dispenser.deploy_flags, IS_DEPLOYED))
+		return FALSE
+	. = ..()
+
 /datum/storage/backpack/dispenser/open(mob/user)
 	var/obj/item/dispenser = parent
-	if(CHECK_BITFIELD(dispenser.deploy_flags, IS_DEPLOYED))
-		return ..()
+	if(!CHECK_BITFIELD(dispenser.deploy_flags, IS_DEPLOYED))
+		return FALSE
+	return ..()
 
-/datum/storage/backpack/dispenser/attempt_draw_object(mob/living/user)
-	to_chat(user, span_notice("You can't grab anything out of [parent] while it's not deployed."))
+/datum/storage/backpack/dispenser/attempt_draw_object(mob/living/user, start_from_left = FALSE)
+	var/obj/item/dispenser = parent
+	if(!CHECK_BITFIELD(dispenser.deploy_flags, IS_DEPLOYED))
+		to_chat(user, span_notice("You can't grab anything out of [parent] while it's not deployed."))
+		return FALSE
+	return ..(user, start_from_left)
+
+/datum/storage/backpack/dispenser/can_be_inserted(obj/item/item_to_insert, mob/user, warning = TRUE)
+	var/obj/item/dispenser = parent
+	if(!CHECK_BITFIELD(dispenser.deploy_flags, IS_DEPLOYED))
+		if(warning)
+			to_chat(user, span_notice("You can't put anything into [parent] while it's not deployed."))
+		return FALSE
+	return ..()
 
 /datum/storage/backpack/duffelbag
 	access_delay = 0
@@ -94,6 +119,11 @@
 			INVOKE_ASYNC(src, PROC_REF(put_item_in_r_hand), source, user)
 		if("l_hand")
 			INVOKE_ASYNC(src, PROC_REF(put_item_in_l_hand), source, user)
+
+/datum/storage/backpack/duffelbag/can_open(mob/user)
+	if(!iscarbon(user))
+		return FALSE
+	. = ..()
 
 /datum/storage/backpack/duffelbag/open(mob/user)
 	if(!iscarbon(user))
@@ -111,3 +141,48 @@
 
 /datum/storage/backpack/duffelbag/saddle
 	max_storage_space = 18
+
+/datum/storage/firstaid
+
+/datum/storage/firstaid/proc/update_firstaid_weight()
+	var/obj/item/storage/firstaid/firstaid = parent
+	if(!istype(firstaid))
+		return
+	var/total_contents_weight = 0
+	for(var/obj/item/stored_item in firstaid.contents)
+		total_contents_weight += stored_item.w_class
+	var/fill_ratio = clamp(total_contents_weight / max_storage_space, 0, 1)
+	var/base_weight = initial(firstaid.w_class)
+	var/max_weight = base_weight * 2.5
+	var/new_weight = round(base_weight + (max_weight - base_weight) * fill_ratio)
+	if(firstaid.w_class == new_weight)
+		return
+	firstaid.w_class = new_weight
+	firstaid.loc?.recalculate_storage_space()
+
+/datum/storage/firstaid/handle_item_insertion(obj/item/item, prevent_warning = FALSE, mob/user)
+	. = ..()
+	if(.)
+		update_firstaid_weight()
+
+/datum/storage/firstaid/remove_from_storage(obj/item/item, atom/new_location, mob/user, silent = FALSE, bypass_delay = FALSE, move_item = TRUE)
+	. = ..()
+	if(.)
+		update_firstaid_weight()
+
+/datum/storage/firstaid/handle_access_delay(obj/item/accessed, mob/user, taking_out = TRUE, alert_user = TRUE)
+	var/obj/item/storage/firstaid/firstaid = parent
+	var/obj/item/storage/backpack/backpack = firstaid.loc
+	if(istype(backpack) && backpack.storage_datum)
+		return backpack.storage_datum.handle_access_delay(accessed, user, taking_out, alert_user)
+	return ..()
+
+/datum/storage/firstaid/on_attack_hand_alternate(datum/source, mob/living/user)
+	SIGNAL_HANDLER_DOES_SLEEP
+	var/obj/item/storage/backpack/backpack = parent.loc
+	if(istype(backpack))
+		if(!do_after(user, 1.5 SECONDS, IGNORE_USER_LOC_CHANGE, backpack))
+			return
+		open(user)
+		return
+	return ..()

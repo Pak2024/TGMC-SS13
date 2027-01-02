@@ -49,6 +49,7 @@
 #define CALIBER_10X27_INCENDIARY_CASELESS "10x27mm incendiary caseless"
 #define CALIBER_10X26_CASELESS "10x26mm caseless" //MG-60 and SG
 #define CALIBER_ALIEN "alien alloy"
+#define CALIBER_GUIDE_ROUNDS "guide rounds"
 
 // --- Shotguns ---
 #define CALIBER_12G "12 gauge"
@@ -97,3 +98,14 @@
 #define CALIBER_11X35 "11x35mm"
 #define CALIBER_ANTIMATTER "antimatter" //BFG
 #define CALIBER_105MM "105mm" //MBT Main Cannon
+
+#define CALIBER_93MM "93mm rocket"
+
+#define CALIBER_98x22 "9.8x22mm"
+
+/// Smart-guns
+#define CALIBER_SG29 "SG-29 rounds"
+#define CALIBER_SG85 "SG-85 rounds"
+#define CALIBER_SG25 "SG-25 rounds"
+#define CALIBER_SG62 "SG-62 rounds"
+#define CALIBER_SG153 "SG-153 rounds"

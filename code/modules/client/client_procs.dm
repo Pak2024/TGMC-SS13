@@ -28,7 +28,7 @@
 	*/
 
 //the undocumented 4th argument is for ?[0x\ref] style topic links. hsrc is set to the reference and anything after the ] gets put into hsrc_command
-/client/Topic(href, href_list, hsrc, hsrc_command)
+/client/Topic(href, list/href_list, hsrc, hsrc_command)
 	if(!usr || usr != mob) //stops us calling Topic for somebody else's client. Also helps prevent usr=null
 		return
 
@@ -83,8 +83,12 @@
 	if(href_list["reload_statbrowser"])
 		stat_panel.reinitialize()
 
-	//Logs all hrefs.
-	log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
+	var/logged_href = href
+	if("admin_token" in href_list)
+		var/list/log_fields = href_list.Copy()
+		log_fields["admin_token"] = "<redacted>"
+		logged_href = list2params(log_fields)
+	log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][logged_href]")
 
 	//byond bug ID:2256651
 	if (asset_cache_job && (asset_cache_job in completed_asset_jobs))
@@ -146,7 +150,7 @@
 	GLOB.directory[ckey] = src
 
 	if(byond_version >= 516)
-		winset(src, null, list("browser-options" = "find,refresh,byondstorage"))
+		winset(src, null, list("browser-options" = "find,refresh"))
 
 	//On creation of a client, add an entry into the GLOB list of the client with their stats
 	GLOB.personal_statistics_list[ckey] = new /datum/personal_statistics
@@ -239,6 +243,8 @@
 	tgui_panel.initialize()
 
 	tgui_say.initialize()
+
+	initialize_escape_menu()
 
 	// Initialize stat panel
 	stat_panel.initialize(
@@ -848,6 +854,11 @@
  * Arguments:
  * * direct_prefs - the preference we're going to get keybinds from
  */
+/client/proc/set_tgui_say_keybind(key, channel)
+	var/command = tgui_say_create_open_command(channel)
+	winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[command]")
+	winset(src, "tgui_say.browser", "focus=true")
+
 /client/proc/update_special_keybinds(datum/preferences/direct_prefs)
 	var/datum/preferences/D = prefs || direct_prefs
 	if(!D?.key_bindings)
@@ -865,51 +876,44 @@
 				if("South")
 					movement_keys[key] = SOUTH
 				if(SAY_CHANNEL)
-					var/say = tgui_say_create_open_command(SAY_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[say]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, SAY_CHANNEL)
 				if(RADIO_CHANNEL)
-					var/radio = tgui_say_create_open_command(RADIO_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[radio]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, RADIO_CHANNEL)
+				if(SQUAD_RADIO_CHANNEL)
+					set_tgui_say_keybind(key, SQUAD_RADIO_CHANNEL)
+				if(RADIO_CHANNEL_REQUISITIONS)
+					set_tgui_say_keybind(key, RADIO_CHANNEL_REQUISITIONS)
+				if(RADIO_CHANNEL_ENGINEERING)
+					set_tgui_say_keybind(key, RADIO_CHANNEL_ENGINEERING)
+				if(RADIO_CHANNEL_MEDICAL)
+					set_tgui_say_keybind(key, RADIO_CHANNEL_MEDICAL)
+				if(RADIO_CHANNEL_COMMAND)
+					set_tgui_say_keybind(key, RADIO_CHANNEL_COMMAND)
+				if(RADIO_CHANNEL_CAS)
+					set_tgui_say_keybind(key, RADIO_CHANNEL_CAS)
 				if(ME_CHANNEL)
-					var/me = tgui_say_create_open_command(ME_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[me]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, ME_CHANNEL)
 				if(OOC_CHANNEL)
-					var/ooc = tgui_say_create_open_command(OOC_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[ooc]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, OOC_CHANNEL)
 				if(LOOC_CHANNEL)
-					var/looc = tgui_say_create_open_command(LOOC_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[looc]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, LOOC_CHANNEL)
 				if(MOOC_CHANNEL)
-					var/mooc = tgui_say_create_open_command(MOOC_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[mooc]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, MOOC_CHANNEL)
 				if(XOOC_CHANNEL)
-					var/xooc = tgui_say_create_open_command(XOOC_CHANNEL)
-					winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[xooc]")
-					winset(src, "tgui_say.browser", "focus=true")
+					set_tgui_say_keybind(key, XOOC_CHANNEL)
 				if(ADMIN_CHANNEL)
 					if(holder)
-						var/asay = tgui_say_create_open_command(ADMIN_CHANNEL)
-						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[asay]")
-						winset(src, "tgui_say.browser", "focus=true")
+						set_tgui_say_keybind(key, ADMIN_CHANNEL)
 					else
 						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=")
 				if(MENTOR_CHANNEL)
 					if(holder)
-						var/msay = tgui_say_create_open_command(MENTOR_CHANNEL)
-						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[msay];")
-						winset(src, "tgui_say.browser", "focus=true")
+						set_tgui_say_keybind(key, MENTOR_CHANNEL)
 					else
 						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=")
 				if(DEAD_CHANNEL)
 					if(holder)
-						var/dsay = tgui_say_create_open_command(DEAD_CHANNEL)
-						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=[dsay]")
+						set_tgui_say_keybind(key, DEAD_CHANNEL)
 					else
 						winset(src, "default-[REF(key)]", "parent=default;name=[key];command=")
 	calculate_move_dir()

@@ -56,6 +56,13 @@
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
+
+		if(istype(src, /obj/machinery/marine_selector/clothes/robo) || istype(src, /obj/machinery/marine_selector/gear/robo))
+			if(!istype(H.species, /datum/species/robot))
+				to_chat(user, span_warning("Access denied."))
+				return FALSE
+			return TRUE
+
 		if(!allowed(H))
 			to_chat(user, span_warning("Access denied. Your assigned role doesn't have access to this machinery."))
 			return FALSE
@@ -67,10 +74,14 @@
 		if(user_id.registered_name != H.real_name)
 			return FALSE
 
-		if(vendor_role && !istype(H.job, vendor_role))
+		if(vendor_role && !istype(H.job, vendor_role) && !is_shipside_doctor(H))
 			to_chat(user, span_warning("Access denied. This vendor is heavily restricted."))
 			return FALSE
 	return TRUE
+
+/// Whether this medical gear rack can serve a shipside doctor.
+/obj/machinery/marine_selector/proc/is_shipside_doctor(mob/living/carbon/human/user)
+	return FALSE
 
 /obj/machinery/marine_selector/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -91,6 +102,8 @@
 
 
 	for(var/i in listed_products)
+		if(is_shipside_doctor(user) && i != /obj/item/stack/nanopaste)
+			continue
 		var/list/myprod = listed_products[i]
 		var/category = myprod[1]
 		var/p_name = myprod[2]
@@ -138,6 +151,8 @@
 			var/idx = text2path(params["vend"])
 			var/obj/item/card/id/user_id = usr.get_idcard()
 
+			if(is_shipside_doctor(usr) && (!can_interact(usr) || idx != /obj/item/stack/nanopaste || !(CAT_MEDSUP in user_id?.marine_points)))
+				return FALSE
 			var/list/L = listed_products[idx]
 			var/item_category = L[1]
 			var/cost = L[3]
@@ -175,7 +190,7 @@
 			else
 				vended_items += new idx(loc)
 
-			playsound(src, SFX_VENDING, 25, 0)
+			playsound(src, SFX_VENDING, 25, 0, MEDIUM_SOUND_RANGE)
 
 			if(icon_vend)
 				flick(icon_vend, src)
@@ -243,8 +258,6 @@
 
 /obj/machinery/marine_selector/clothes/robo
 	name = "GHMME Automated Combat Robot Closet"
-	req_access = list(ACCESS_MARINE_ROBOT)
-	vendor_role = /datum/job/terragov/squad/robot
 	gives_webbing = FALSE
 
 /obj/machinery/marine_selector/clothes/robo/Initialize(mapload)
@@ -252,7 +265,6 @@
 	listed_products = GLOB.robot_clothes_listed_products
 
 /obj/machinery/marine_selector/clothes/robo/valhalla
-	vendor_role = /datum/job/fallen/marine/combat_robot
 	resistance_flags = INDESTRUCTIBLE
 
 /obj/machinery/marine_selector/clothes/medic
@@ -348,7 +360,10 @@
 	icon_vend = "medic-vend"
 	icon_deny = "medic-deny"
 	vendor_role = /datum/job/terragov/squad/corpsman
-	req_access = list(ACCESS_MARINE_MEDPREP)
+	req_one_access = list(ACCESS_MARINE_MEDPREP, ACCESS_MARINE_MEDBAY)
+
+/obj/machinery/marine_selector/gear/medic/is_shipside_doctor(mob/living/carbon/human/user)
+	return vendor_role == /datum/job/terragov/squad/corpsman && ishuman(user) && (istype(user.job, /datum/job/terragov/medical/medicalofficer) || istype(user.job, /datum/job/terragov/medical/professor))
 
 /obj/machinery/marine_selector/gear/medic/Initialize(mapload)
 	. = ..()
@@ -381,15 +396,12 @@
 	icon_state = "robo"
 	icon_vend = "robo-vend"
 	icon_deny = "robo-deny"
-	vendor_role = /datum/job/terragov/squad/robot
-	req_access = list(ACCESS_MARINE_ROBOT)
 
 /obj/machinery/marine_selector/gear/robo/Initialize(mapload)
 	. = ..()
 	listed_products = GLOB.robot_gear_listed_products
 
 /obj/machinery/marine_selector/gear/robo/valhalla
-	vendor_role = /datum/job/fallen/marine/combat_robot
 	resistance_flags = INDESTRUCTIBLE
 
 /obj/machinery/marine_selector/gear/engi
@@ -524,6 +536,9 @@
 
 /obj/effect/vendor_bundle/leader
 	gear_to_spawn = list(
+		/obj/item/weapon/gun/pistol/xmdivider/ntc,
+		/obj/item/ammo_magazine/pistol/ntunity,
+		/obj/item/ammo_magazine/pistol/ntunity,
 		/obj/item/explosive/plastique,
 		/obj/item/supply_beacon,
 		/obj/item/supply_beacon,
@@ -574,7 +589,7 @@
 		/obj/item/clothing/under/marine/whites,
 		/obj/item/clothing/suit/white_dress_jacket,
 		/obj/item/clothing/head/white_dress,
-		/obj/item/clothing/shoes/white,
+		/obj/item/clothing/shoes/marine/white,
 		/obj/item/clothing/gloves/white,
 	)
 

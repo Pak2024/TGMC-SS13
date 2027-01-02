@@ -20,7 +20,7 @@ GLOBAL_LIST_INIT(blocked_droppod_tiles, typecacheof(list(/turf/open/space/transi
 	max_integrity = 75
 	atom_flags = PREVENT_CONTENTS_EXPLOSION
 	coverage = 75
-	buckle_flags = CAN_BUCKLE|BUCKLE_PREVENTS_PULL
+	buckle_flags = CAN_BUCKLE
 	light_range = 1
 	light_power = 0.5
 	light_color = LIGHT_COLOR_EMISSIVE_GREEN
@@ -245,6 +245,15 @@ GLOBAL_LIST_INIT(blocked_droppod_tiles, typecacheof(list(/turf/open/space/transi
 /// Moves the droppod into its target turf, which it updates if needed
 /obj/structure/droppod/proc/finish_drop(mob/user)
 	var/turf/targetturf = locate(target_x, target_y, target_z)
+	if(try_erp_ads_intercept(targetturf, src, GLOB.ads_intercept_range))
+		if(user)
+			balloon_alert(user, "under fire, brace for impact!")
+		var/list/turf/new_landing_sites = list()
+		for(var/turf/site in range(15, targetturf))
+			if(site != targetturf && checklanding(null, site))
+				new_landing_sites += site
+		if(length(new_landing_sites))
+			targetturf = pick(new_landing_sites)
 	for(var/a in targetturf.contents)
 		var/atom/target = a
 		if(target.density)	//if theres something dense in the turf try to recalculate a new turf
@@ -275,7 +284,7 @@ GLOBAL_LIST_INIT(blocked_droppod_tiles, typecacheof(list(/turf/open/space/transi
 /obj/structure/droppod/proc/dodrop(turf/targetturf, mob/user)
 	deadchat_broadcast("has landed at [get_area(targetturf)]!", src, user ? user : null, targetturf)
 	cell_explosion(targetturf, 30, 15)
-	playsound(targetturf, 'sound/effects/droppod_impact.ogg', 100)
+	playsound(targetturf, 'sound/effects/droppod_impact.ogg', 100, FALSE, LOUD_SOUND_RANGE)
 	QDEL_NULL(reserved_area)
 	addtimer(CALLBACK(src, PROC_REF(completedrop), user), 7) //dramatic effect
 
@@ -499,7 +508,7 @@ GLOBAL_LIST_INIT(blocked_droppod_tiles, typecacheof(list(/turf/open/space/transi
 /obj/structure/droppod/nonmob/mech_pod/dodrop(turf/targetturf, mob/user)
 	deadchat_broadcast("has landed at [get_area(targetturf)]!", src, stored_object ? stored_object : null)
 	cell_explosion(targetturf, 100, 50) //A mech just dropped onto your head from orbit
-	playsound(targetturf, 'sound/effects/droppod_impact.ogg', 100)
+	playsound(targetturf, 'sound/effects/droppod_impact.ogg', 100, VERY_LOUD_SOUND_RANGE)
 	QDEL_NULL(reserved_area)
 	addtimer(CALLBACK(src, PROC_REF(completedrop), user), 7) //dramatic effect
 
@@ -547,6 +556,7 @@ GLOBAL_LIST_INIT(blocked_droppod_tiles, typecacheof(list(/turf/open/space/transi
 		var/atom/movable/screen/minimap/map = SSminimaps.fetch_minimap_object(pod.target_z, MINIMAP_FLAG_MARINE)
 		owner?.client?.screen -= map
 		map.UnregisterSignal(owner, COMSIG_MOB_CLICKON)
+		map.stop_polling[owner] = TRUE
 		choosing = FALSE
 	return ..()
 

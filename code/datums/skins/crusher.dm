@@ -5,4 +5,7 @@
 /datum/xenomorph_skin/crusher/rouny
 	name = "Rouny"
 	icon = 'icons/Xeno/castes/crusher/rouny.dmi'
-	access_needed = BOOSTY_TIER_3
+
+/datum/xenomorph_skin/crusher/smasher
+	name = "Smasher"
+	icon = 'icons/Xeno/castes/crusher/smasher.dmi'

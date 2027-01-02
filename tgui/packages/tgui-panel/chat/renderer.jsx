@@ -4,13 +4,12 @@
  * @license MIT
  */
 
-import { createRoot } from 'react-dom/client';
 import { createLogger } from 'tgui/logging';
-import { Tooltip } from 'tgui-core/components';
 import { EventEmitter } from 'tgui-core/events';
 import { classes } from 'tgui-core/react';
 
 import {
+  CHAT_RENDER_BATCH_SIZE,
   COMBINE_MAX_MESSAGES,
   COMBINE_MAX_TIME_WINDOW,
   IMAGE_RETRY_DELAY,
@@ -25,6 +24,7 @@ import {
 } from './constants';
 import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
+import { sanitizeChatHtml } from './sanitize';
 
 const logger = createLogger('chatRenderer');
 
@@ -32,31 +32,16 @@ const logger = createLogger('chatRenderer');
 // that is still trackable.
 const SCROLL_TRACKING_TOLERANCE = 24;
 
-// List of injectable component names to the actual type
-export const TGUI_CHAT_COMPONENTS = {
-  Tooltip,
-};
-
-// List of injectable attibute names mapped to their proper prop
-// We need this because attibutes don't support lowercase names
-export const TGUI_CHAT_ATTRIBUTES_TO_PROPS = {
-  position: 'position',
-  content: 'content',
-};
-
 const findNearestScrollableParent = (startingNode) => {
-  const body = document.body;
   let node = startingNode;
-  while (node && node !== body) {
-    // This definitely has a vertical scrollbar, because it reduces
-    // scrollWidth of the element. Might not work if element uses
-    // overflow: hidden.
-    if (node.scrollWidth < node.offsetWidth) {
+  while (node) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY === 'auto' || overflowY === 'scroll') {
       return node;
     }
-    node = node.parentNode;
+    node = node.parentElement;
   }
-  return window;
+  return document.scrollingElement || document.documentElement;
 };
 
 const createHighlightNode = (text, color) => {
@@ -126,6 +111,7 @@ class ChatRenderer {
     /** @type {HTMLElement} */
     this.rootNode = null;
     this.queue = [];
+    this.queueTimer = undefined;
     this.messages = [];
     this.visibleMessages = [];
     this.page = null;
@@ -134,17 +120,14 @@ class ChatRenderer {
     /** @type {HTMLElement} */
     this.scrollNode = null;
     this.scrollTracking = true;
-    this.lastScrollHeight = 0;
-    this.handleScroll = (type) => {
+    this.handleScroll = () => {
       const node = this.scrollNode;
       if (!node) {
         return;
       }
       const height = node.scrollHeight;
-      const bottom = node.scrollTop + node.offsetHeight;
-      const scrollTracking =
-        Math.abs(height - bottom) < SCROLL_TRACKING_TOLERANCE ||
-        this.lastScrollHeight === 0;
+      const bottom = node.scrollTop + node.clientHeight;
+      const scrollTracking = height - bottom < SCROLL_TRACKING_TOLERANCE;
       if (scrollTracking !== this.scrollTracking) {
         this.scrollTracking = scrollTracking;
         this.events.emit('scrollTrackingChanged', scrollTracking);
@@ -156,6 +139,9 @@ class ChatRenderer {
         this.scrollToBottom();
       }
     };
+    if (typeof ResizeObserver === 'function') {
+      this.resizeObserver = new ResizeObserver(this.ensureScrollTracking);
+    }
     // Periodic message pruning
     setInterval(() => this.pruneMessages(), MESSAGE_PRUNE_INTERVAL);
   }
@@ -166,7 +152,7 @@ class ChatRenderer {
 
   mount(node) {
     // Mount existing root node on top of the new node
-    if (this.rootNode) {
+    if (this.rootNode && this.rootNode !== node) {
       node.appendChild(this.rootNode);
     }
     // Initialize the root node
@@ -174,11 +160,13 @@ class ChatRenderer {
       this.rootNode = node;
     }
     // Find scrollable parent
+    this.resizeObserver?.disconnect();
+    this.scrollNode?.removeEventListener('scroll', this.handleScroll);
     this.scrollNode = findNearestScrollableParent(this.rootNode);
     this.scrollNode.addEventListener('scroll', this.handleScroll);
-    setTimeout(() => {
-      this.scrollToBottom();
-    });
+    this.resizeObserver?.observe(this.rootNode);
+    this.resizeObserver?.observe(this.scrollNode);
+    this.ensureScrollTracking();
     // Flush the queue
     this.tryFlushQueue();
   }
@@ -189,10 +177,33 @@ class ChatRenderer {
   }
 
   tryFlushQueue() {
-    if (this.isReady() && this.queue.length > 0) {
-      this.processBatch(this.queue);
-      this.queue = [];
+    if (
+      this.isReady() &&
+      this.queue.length > 0 &&
+      this.queueTimer === undefined
+    ) {
+      this.queueTimer = setTimeout(() => {
+        this.queueTimer = undefined;
+        this.renderBatch(this.queue.splice(0, CHAT_RENDER_BATCH_SIZE));
+        this.tryFlushQueue();
+      });
     }
+  }
+
+  flushStartupQueue() {
+    if (this.isReady() && this.queue.length) {
+      clearTimeout(this.queueTimer);
+      this.queueTimer = undefined;
+      const batch = this.queue;
+      this.queue = [];
+      this.renderBatch(batch);
+    }
+  }
+
+  getRecentMessages() {
+    const queued = this.queue.slice(-MAX_PERSISTED_MESSAGES);
+    const stored = MAX_PERSISTED_MESSAGES - queued.length;
+    return (stored ? this.messages.slice(-stored) : []).concat(queued);
   }
 
   assignStyle(style = {}) {
@@ -306,18 +317,15 @@ class ChatRenderer {
     this.visibleMessages = [];
     // Re-add message nodes
     const fragment = document.createDocumentFragment();
-    let node;
     for (let message of this.messages) {
       if (canPageAcceptType(page, message.type)) {
-        node = message.node;
-        fragment.appendChild(node);
+        fragment.appendChild(message.node);
         this.visibleMessages.push(message);
       }
     }
-    if (node) {
-      this.rootNode.appendChild(fragment);
-      node.scrollIntoView();
-    }
+    this.rootNode.appendChild(fragment);
+    this.scrollToBottom();
+    this.handleScroll();
   }
 
   getCombinableMessage(predicate) {
@@ -343,21 +351,22 @@ class ChatRenderer {
   }
 
   processBatch(batch, options = {}) {
-    const { prepend, notifyListeners = true } = options;
-    const now = Date.now();
     // Queue up messages until chat is ready
-    if (!this.isReady()) {
-      if (prepend) {
+    if (!this.isReady() || this.queue.length) {
+      if (options.prepend) {
         this.queue = [...batch, ...this.queue];
       } else {
-        this.queue = [...this.queue, ...batch];
+        this.queue.push(...batch);
       }
+      this.tryFlushQueue();
       return;
     }
-    // Store last scroll position
-    if (this.scrollNode) {
-      this.lastScrollHeight = this.scrollNode.scrollHeight;
-    }
+    this.renderBatch(batch, options);
+  }
+
+  renderBatch(batch, options = {}) {
+    const { prepend, notifyListeners = true } = options;
+    const now = Date.now();
     // Insert messages
     const fragment = document.createDocumentFragment();
     const countByType = {};
@@ -384,58 +393,25 @@ class ChatRenderer {
         node = createMessageNode();
         // Payload is plain text
         if (message.text) {
+          node.classList.add('ChatMessage--plain');
           node.textContent = message.text;
         }
         // Payload is HTML
         else if (message.html) {
-          node.innerHTML = message.html;
+          node.append(sanitizeChatHtml(message.html, message.fromHistory));
         } else {
           logger.error('Error: message is missing text payload', message);
         }
-        // Get all nodes in this message that want to be rendered like jsx
-        const nodes = node.querySelectorAll('[data-component]');
-        for (let i = 0; i < nodes.length; i++) {
-          const childNode = nodes[i];
-          const targetName = childNode.getAttribute('data-component');
-          // Let's pull out the attibute info we need
-          let outputProps = {};
-          for (let j = 0; j < childNode.attributes.length; j++) {
-            const attribute = childNode.attributes[j];
-
-            let working_value = attribute.nodeValue;
-            // We can't do the "if it has no value it's truthy" trick
-            // Because getAttribute returns "", not null. Hate IE
-            if (working_value === '$true') {
-              working_value = true;
-            } else if (working_value === '$false') {
-              working_value = false;
-            } else if (!isNaN(working_value)) {
-              const parsed_float = parseFloat(working_value);
-              if (!isNaN(parsed_float)) {
-                working_value = parsed_float;
-              }
+        // Older saved messages used React components for these tooltips.
+        if (message.html?.includes('data-component')) {
+          for (const tooltip of node.querySelectorAll(
+            '[data-component="Tooltip"]',
+          )) {
+            const content = tooltip.getAttribute('data-content');
+            if (content !== null) {
+              tooltip.title = content;
             }
-
-            let canon_name = attribute.nodeName.replace('data-', '');
-            // html attributes don't support upper case chars, so we need to map
-            canon_name = TGUI_CHAT_ATTRIBUTES_TO_PROPS[canon_name];
-            outputProps[canon_name] = working_value;
           }
-          const oldHtml = { __html: childNode.innerHTML };
-          while (childNode.firstChild) {
-            childNode.removeChild(childNode.firstChild);
-          }
-          const Element = TGUI_CHAT_COMPONENTS[targetName];
-
-          const reactRoot = createRoot(childNode);
-
-          /* eslint-disable react/no-danger */
-          reactRoot.render(
-            <Element {...outputProps}>
-              <span dangerouslySetInnerHTML={oldHtml} />
-            </Element>,
-            childNode,
-          );
         }
 
         // Highlight text
@@ -470,16 +446,18 @@ class ChatRenderer {
       message.node = node;
       // Query all possible selectors to find out the message type
       if (!message.type) {
-        const typeDef = MESSAGE_TYPES.find(
-          (typeDef) => typeDef.selector && node.querySelector(typeDef.selector),
-        );
+        const typeDef = message.html
+          ? MESSAGE_TYPES.find(
+              (typeDef) =>
+                typeDef.selector && node.querySelector(typeDef.selector),
+            )
+          : undefined;
         message.type = typeDef?.type || MESSAGE_TYPE_UNKNOWN;
       }
       updateMessageBadge(message);
-      if (!countByType[message.type]) {
-        countByType[message.type] = 0;
+      if (!message.fromHistory) {
+        countByType[message.type] = (countByType[message.type] || 0) + 1;
       }
-      countByType[message.type] += 1;
       // TODO: Detect duplicates
       this.messages.push(message);
       if (canPageAcceptType(this.page, message.type)) {
@@ -487,19 +465,17 @@ class ChatRenderer {
         this.visibleMessages.push(message);
       }
     }
-    if (node) {
-      const firstChild = this.rootNode.childNodes[0];
+    if (fragment.hasChildNodes()) {
+      const firstChild = this.rootNode.firstChild;
       if (prepend && firstChild) {
         this.rootNode.insertBefore(fragment, firstChild);
       } else {
         this.rootNode.appendChild(fragment);
       }
-      if (this.scrollTracking) {
-        setTimeout(() => this.scrollToBottom());
-      }
+      this.ensureScrollTracking();
     }
     // Notify listeners that we have processed the batch
-    if (notifyListeners) {
+    if (notifyListeners && Object.keys(countByType).length) {
       this.events.emit('batchProcessed', countByType);
     }
   }
@@ -551,6 +527,7 @@ class ChatRenderer {
     if (!this.isReady()) {
       return;
     }
+    this.flushStartupQueue();
     // Make a copy of messages
     const fromIndex = Math.max(
       0,
@@ -579,6 +556,7 @@ class ChatRenderer {
    * @license MIT
    */
   clearChat() {
+    this.flushStartupQueue();
     const messages = this.visibleMessages;
     this.visibleMessages = [];
     for (let i = 0; i < messages.length; i++) {
@@ -595,6 +573,7 @@ class ChatRenderer {
   }
 
   saveToDisk() {
+    this.flushStartupQueue();
     // Compile currently loaded stylesheets as CSS text
     let cssText = '';
     const styleSheets = document.styleSheets;

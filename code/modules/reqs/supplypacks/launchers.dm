@@ -4,7 +4,10 @@
 
 /datum/supply_packs/launchers/rpgoneuse
 	name = "RL-72 disposable RPG"
-	contains = list(/obj/item/weapon/gun/launcher/rocket/oneuse)
+	contains = list(
+	/obj/item/weapon/gun/launcher/rocket/oneuse,
+	/obj/item/weapon/gun/launcher/rocket/oneuse,
+	)
 	cost = 100
 
 /datum/supply_packs/launchers/recoillesskit
@@ -131,3 +134,8 @@
 	name = "GL-70 grenade launcher"
 	contains = list(/obj/item/weapon/gun/grenade_launcher/multinade_launcher/unloaded)
 	cost = 300
+
+/datum/supply_packs/launchers/rpos
+	name = "RPO-S Disposable Incendiary Rocket Launcher"
+	cost = 50
+	contains = list(/obj/item/weapon/gun/launcher/rocket/oneuse/thermobaric)

@@ -28,16 +28,6 @@
 	if(TIMER_COOLDOWN_RUNNING(src, COOLDOWN_MOB_EX_ACT))
 		return
 
-	if(lying_angle)
-		severity *= EXPLOSION_PRONE_MULTIPLIER
-
-	if(severity >= max(health, EXPLOSION_THRESHOLD_GIB + get_soft_armor(BOMB) * 2))
-		var/oldloc = loc
-		gib()
-		if(mob_size > MOB_SIZE_SMALL) // cause the size of 0 will cause errors
-			create_shrapnel(oldloc, rand(4, 8) * mob_size, direction, shrapnel_type = /datum/ammo/bullet/shrapnel/light/xeno)
-		return
-
 	var/sunder_amount = severity * 0.125
 	adjust_sunder(sunder_amount)
 
@@ -71,10 +61,9 @@
 		return FALSE
 
 	if(damage > 12) //Light damage won't splash.
-		check_blood_splash(damage, damagetype, 0, sharp, edge)
+		addtimer(CALLBACK(src, PROC_REF(check_blood_splash), damage, damagetype, 0, sharp, edge), 0.1 SECONDS)
 
-	SEND_SIGNAL(src, COMSIG_XENOMORPH_TAKING_DAMAGE, damage)
-
+	addtimer(CALLBACK(src, PROC_REF(apply_damage_effects), damage, damagetype, def_zone, blocked, sharp, edge, updating_health, penetration), 0.15 SECONDS)
 	if(stat == DEAD)
 		return FALSE
 
@@ -85,31 +74,28 @@
 			adjust_fire_loss(damage)
 
 	last_damage_source = usr
+	regen_power = -xeno_caste.regen_delay //Remember, this is in deciseconds.
+
+	return damage
+
+// Deleyed effects call to prevent stacking sounds and visual effects in one tick. Timing is around ~1.5 decisecodns after taking damage
+/mob/living/carbon/xenomorph/proc/apply_damage_effects(damage = 0, damagetype = BRUTE, def_zone, blocked = 0, sharp = FALSE, edge = FALSE, updating_health = FALSE, penetration)
+	PRIVATE_PROC(TRUE)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(QDELETED(src))
+		return
+
+	SEND_SIGNAL(src, COMSIG_XENOMORPH_TAKING_DAMAGE, damage)
+
+	if(stat == DEAD)
+		return
 
 	if(updating_health)
 		update_health()
 
-	regen_power = -xeno_caste.regen_delay //Remember, this is in deciseconds.
-
 	if(isobj(pulling))
 		stop_pulling()
-
-	return damage
-
-/// Handles overheal for xeno receiving damage
-/mob/living/carbon/xenomorph/proc/handle_overheal(amount)
-	if(overheal && amount > 0)
-		var/reduction = min(amount, overheal)
-		amount -= reduction
-		adjust_overheal(-reduction)
-
-/// Adjusts overheal and returns the amount by which it was adjusted
-/mob/living/carbon/xenomorph/proc/adjust_overheal(amount)
-	overheal = max(min(overheal + amount, xeno_caste.overheal_max), 0)
-	if(overheal > 0)
-		add_filter("overheal_vis", 1, outline_filter(4 * (overheal / xeno_caste.overheal_max), "#60ce6f60"))
-	else
-		remove_filter("overheal_vis")
 
 /// Heals a xeno, respecting different types of damage
 /mob/living/carbon/xenomorph/proc/heal_xeno_damage(amount, passive)
@@ -123,14 +109,15 @@
 		var/brute_heal = min(brute_loss, amount)
 		amount -= brute_heal
 		adjust_brute_loss(-brute_heal, TRUE, passive)
+	return amount
 
 /mob/living/carbon/xenomorph/adjust_brute_loss(amount, updating_health = FALSE, passive = FALSE)
 	var/list/amount_mod = list()
 	SEND_SIGNAL(src, COMSIG_XENOMORPH_BRUTE_DAMAGE, amount, amount_mod, passive)
 	for(var/i in amount_mod)
 		amount -= i
-
-	handle_overheal(amount)
+	if(overheal && amount > 0)
+		amount += adjust_overheal(-min(amount, overheal))
 
 	bruteloss = max(bruteloss + amount, 0)
 
@@ -142,8 +129,8 @@
 	SEND_SIGNAL(src, COMSIG_XENOMORPH_BURN_DAMAGE, amount, amount_mod, passive)
 	for(var/i in amount_mod)
 		amount -= i
-
-	handle_overheal(amount)
+	if(overheal && amount > 0)
+		amount += adjust_overheal(-min(amount, overheal))
 
 	fireloss = max(fireloss + amount, 0)
 
@@ -152,6 +139,9 @@
 
 ///Splashes living mob in 1 tile radius with acid, spawns
 /mob/living/carbon/xenomorph/proc/check_blood_splash(damage = 0, damtype = BRUTE, chancemod = 0, sharp = FALSE, edge = FALSE)
+	if(QDELETED(src))
+		return FALSE
+
 	if(!damage)
 		return FALSE
 
@@ -192,3 +182,26 @@
 		if(victim.stat == CONSCIOUS && !(victim.species.species_flags & NO_PAIN))
 			victim.emote("scream")
 		victim.take_overall_damage(rand(5, 15), BURN, ACID, updating_health = TRUE)
+
+/mob/living/carbon/xenomorph/proc/on_attack_living(datum/source, mob/living/target, damage, list/damage_mod, list/armor_mod)
+	SIGNAL_HANDLER
+
+	// Toxins from mutations
+	handle_mutation_toxin_attack(target)
+
+	// Healing from mutations
+	if(ishuman(target))
+		var/mob/living/carbon/human/victim = target
+		if(victim.has_status_effect(STATUS_EFFECT_LIFEDRAIN))
+			var/heal_amount = maxHealth * 0.06
+			heal_xeno_damage(heal_amount, FALSE)
+
+/// Adjusts overheal and returns the amount by which it was adjusted
+/mob/living/carbon/xenomorph/proc/adjust_overheal(amount)
+	var/old_overheal = overheal
+	overheal = clamp(overheal + amount, 0, get_overheal_max())
+	if(overheal > 0)
+		add_filter("overheal_vis", 1, outline_filter(4 * (overheal / xeno_caste.overheal_max), "#60ce6f60"));
+	else
+		remove_filter("overheal_vis");
+	return (overheal - old_overheal)

@@ -34,6 +34,20 @@
 	keybind_signal = COMSIG_XENOABILITY_DROP_WEEDS
 	hotkey_keys = list("V")
 
+/datum/keybinding/xeno/place_pattern
+	name = "place_pattern"
+	full_name = "Place Pattern"
+	description = "Place a template of hive walls."
+	keybind_signal = COMSIG_XENOABILITY_DROP_WEEDS
+	hotkey_keys = list("E")
+
+/datum/keybinding/xeno/select_pattern
+	name = "select_pattern"
+	full_name = "Select Pattern"
+	description = "Select the template to use when using Place Pattern"
+	keybind_signal = COMSIG_XENOABILITY_DROP_WEEDS
+	hotkey_keys = list("Q")
+
 /datum/keybinding/xeno/choose_weeds
 	name = "choose_weeds"
 	full_name = "Choose Weed"
@@ -258,6 +272,33 @@
 	full_name = "Boiler: Select Acid Shroud"
 	description = "Create a smokescreen for a getaway."
 	keybind_signal = COMSIG_XENOABILITY_ACID_SHROUD_SELECT
+
+/datum/keybinding/xeno/smokescreen_spit
+	name = "smokescreen_spit"
+	full_name = "Sizzler: Smokescreen Spit"
+	description = "Empowers your next spit to create a smokescreen."
+	keybind_signal = COMSIG_XENOABILITY_SMOKESCREEN_SPIT
+	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/steam_rush
+	name = "steam_rush"
+	full_name = "Sizzler: Steam Rush"
+	description = "Speeds up and increases slash damage."
+	keybind_signal = COMSIG_XENOABILITY_STEAM_RUSH
+	hotkey_keys = list("Space")
+
+/datum/keybinding/xeno/high_pressure_spit
+	name = "high_pressure_spit"
+	full_name = "Sizzler: High Pressure Spit"
+	description = "Fires a high pressure glob of acid that shatters and massively knocksback the target."
+	keybind_signal = COMSIG_XENOABILITY_HIGH_PRESSURE_SPIT
+	hotkey_keys = list("E")
+
+/datum/keybinding/xeno/acid_shroud_melter
+	name = "Melter: Acid Shroud"
+	full_name = "Melter: Acid Shroud"
+	description = "Create a smokescreen for a getaway."
+	keybind_signal = COMSIG_XENOABILITY_ACID_SHROUD_MELTER
 
 /datum/keybinding/xeno/acid_charge
 	name = "acid_charge"
@@ -724,6 +765,18 @@
 	keybind_signal = COMSIG_XENOABILITY_ACID_DASH
 	hotkey_keys = list("E")
 
+/datum/keybinding/xeno/acid_dash_melter
+	name = "Melter: Acid Dash"
+	full_name = "Melter: Acid Dash"
+	description = "Quickly dash, leaving acid in your path and knocking down the first marine hit. Has reset potential."
+	keybind_signal = COMSIG_XENOABILITY_ACID_DASH_MELTER
+
+/datum/keybinding/xeno/acidic_missile
+	name = "Melter: Acidic Missile"
+	full_name = "Melter: Acid Missile"
+	description = "Begin building up acid. If you're already building up acid, launch yourself at a target and splash acid all around you."
+	keybind_signal = COMSIG_XENOABILITY_ACIDIC_MISSILE
+
 /datum/keybinding/xeno/dodge
 	name = "Dodge"
 	full_name = "Dancer: Dodge"
@@ -758,6 +811,47 @@
 	description = "Inject another xenomorph with your built-up adrenaline, increasing their movement speed considerably for 6 seconds. Puts dodge on cooldown when used. Less effect on quick xenos."
 	keybind_signal = COMSIG_XENOABILITY_BATONPASS
 	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/abduct
+	name = "Abduct"
+	full_name = "Oppressor: Abduct"
+	description = "After a delay, grab marines from a 7 tiles away. Canceling early has consequences."
+	keybind_signal = COMSIG_XENOABILITY_ABDUCT
+	hotkey_keys = list("Q")
+
+/datum/keybinding/xeno/dislocate
+	name = "Dislocate"
+	full_name = "Oppressor: Dislocate"
+	description = "Punch a marine and knock them back by two tiles."
+	keybind_signal = COMSIG_XENOABILITY_DISLOCATE
+	hotkey_keys = list("F")
+
+/datum/keybinding/xeno/item_throw
+	name = "Item Throw"
+	full_name = "Oppressor: Item Throw"
+	description = "Pick up an item and throw it. Damage and range varies based on item's size."
+	keybind_signal = COMSIG_XENOABILITY_ITEM_THROW
+	hotkey_keys = list("Z")
+
+/datum/keybinding/xeno/tail_lash
+	name = "Tail Lash"
+	full_name = "Oppressor: Tail Lash"
+	description = "Knock back marines in a 2x3 radius where you're facing by two tiles."
+	keybind_signal = COMSIG_XENOABILITY_TAIL_LASH
+	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/tail_lash_select
+	name = "Tail Lash (Select)"
+	full_name = "Oppressor: Select Tail Lash"
+	description = "Knock back marines in a 2x3 radius where you're facing by two tiles."
+	keybind_signal = COMSIG_XENOABILITY_TAIL_LASH_SELECT
+
+/datum/keybinding/xeno/advance_oppressor
+	name = "Advance (Oppressor)"
+	full_name = "Oppressor: Advance"
+	description = "Launch yourself with tremendous speed toward a location. Hitting a marine will cause them to be launched incredibly far."
+	keybind_signal = COMSIG_XENOABILITY_ADVANCE_OPPRESSOR
+	hotkey_keys = list("E")
 
 /datum/keybinding/xeno/screech
 	name = "screech"
@@ -942,6 +1036,41 @@
 	keybind_signal = COMSIG_XENOABILITY_SCATTER_SPIT
 	hotkey_keys = list("V")
 
+/datum/keybinding/xeno/toss_grenade
+	name = "toss_grenade"
+	full_name = "GLobadier: Toss Grenade"
+	description = "Toss a grenade at your target."
+	keybind_signal = COMSIG_XENOABILITY_TOSS_GRENADE
+	hotkey_keys = list("R")
+
+/datum/keybinding/xeno/pick_grenade
+	name = "pick_grenade"
+	full_name = "Globadier: Pick Grenade"
+	description = "Pick which grenade to use with Toss Grenade."
+	keybind_signal = COMSIG_XENOABILITY_PICK_GRENADE
+	hotkey_keys = list("F")
+
+/datum/keybinding/xeno/acid_mine
+	name = "acid_mine"
+	full_name = "Globadier: Place Mine"
+	description = "Place a Mine at your location. Its effects depend on your selected grenade."
+	keybind_signal = COMSIG_XENOABILITY_ACID_MINE
+	hotkey_keys = list("G")
+
+/datum/keybinding/xeno/gas_mine
+	name = "gas_mine"
+	full_name = "Globadier: Gas Mine"
+	description = "Place a Gas Mine at your location."
+	keybind_signal = COMSIG_XENOABILITY_GAS_MINE
+	hotkey_keys = list("H")
+
+/datum/keybinding/xeno/acid_rocket
+	name = "acid_rocket"
+	full_name = "GLobadier: Acid Rocket"
+	description = "Fire a acid rocket at your target, after a short charge up."
+	keybind_signal = COMSIG_XENOABILITY_ACID_ROCKET
+	hotkey_keys = list("Y")
+
 /datum/keybinding/xeno/slime_grenade
 	name = "slime_grenade"
 	full_name = "Spitter: Slime Grenade"
@@ -1025,6 +1154,34 @@
 	keybind_signal = COMSIG_XENOABILITY_JAB
 	hotkey_keys = list("C")
 
+/datum/keybinding/xeno/encased_plates
+	name = "encased_plates"
+	full_name = "Bulwark: Encased Plates"
+	description = "Raise or lower your armored plates."
+	keybind_signal = COMSIG_XENOABILITY_ENCASED_PLATES
+	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/plate_bash
+	name = "plate_bash"
+	full_name = "Bulwark: Plate Bash"
+	description = "Dash at a target and shove it. While encased: launches adjacent targets away with knockdown."
+	keybind_signal = COMSIG_XENOABILITY_PLATE_BASH
+	hotkey_keys = list("V")
+
+/datum/keybinding/xeno/reflective_shield
+	name = "reflective_shield"
+	full_name = "Bulwark: Reflective Shield"
+	description = "Lock your facing and reflect frontal bullets back at the firer."
+	keybind_signal = COMSIG_XENOABILITY_REFLECTIVE_SHIELD
+	hotkey_keys = list("B")
+
+/datum/keybinding/xeno/shield_shatter
+	name = "shield_shatter"
+	full_name = "Bulwark: Shield Shatter"
+	description = "Shatter your reflective shield outward, throwing nearby enemies back. Primordial only."
+	keybind_signal = COMSIG_XENOABILITY_SHIELD_SHATTER
+	hotkey_keys = list("X")
+
 /datum/keybinding/xeno/flurry
 	name = "flurry"
 	full_name = "Warrior: Flurry"
@@ -1032,39 +1189,46 @@
 	keybind_signal = COMSIG_XENOABILITY_FLURRY
 	hotkey_keys = list("Q")
 
-/datum/keybinding/xeno/landslide
-	name = "Landslide"
-	full_name = "Behemoth: Landslide"
-	description = "Rush forward in the selected direction, damaging enemies caught in a wide path."
-	keybind_signal = COMSIG_XENOABILITY_LANDSLIDE
-	hotkey_keys = list("Z")
-
-/datum/keybinding/xeno/cancel_landslide
-	name = "Cancel Landslide"
-	full_name = "Behemoth: Cancel Landslide"
-	description = "Cancels landslide without having to select the ability"
-	keybind_signal = COMSIG_XENOABILITY_CANCEL_LANDSLIDE
-
 /datum/keybinding/xeno/earth_riser
 	name = "Earth Riser"
 	full_name = "Behemoth: Earth Riser"
-	description = "Raise a pillar of earth at the selected location. This solid structure can be used for defense, and it interacts with other abilities for offensive usage."
+	description = "Create or interact with an Earth Pillar. If holding one, you will instead throw it."
 	keybind_signal = COMSIG_XENOABILITY_EARTH_RISER
-	hotkey_keys = list("C")
+	hotkey_keys = list("R")
 
 /datum/keybinding/xeno/earth_riser_alternate
 	name = "Destroy Earth Pillar"
 	full_name = "Behemoth: Destroy Earth Pillar"
-	description = "Destroy active Earth Pillars created by Earth Riser, starting by the oldest one."
+	description = "Destroy active Earth Pillars, from oldest to newest."
 	keybind_signal = COMSIG_XENOABILITY_EARTH_RISER_ALTERNATE
 	hotkey_keys = list("ShiftC")
 
-/datum/keybinding/xeno/seismic_fracture
-	name = "Seismic Fracture"
-	full_name = "Behemoth: Seismic Fracture"
-	description = "Blast the earth around the selected location, inflicting heavy damage in a large radius."
-	keybind_signal = COMSIG_XENOABILITY_SEISMIC_FRACTURE
-	hotkey_keys = list("V")
+/datum/keybinding/xeno/behemoth_seize
+	name = "Targeted Seize"
+	full_name = "Behemoth: Seize (Targeted)"
+	description = "Dash towards a target Earth Pillar and grab it."
+	keybind_signal = COMSIG_XENOABILITY_BEHEMOTH_SEIZE
+
+/datum/keybinding/xeno/behemoth_seize_alternate
+	name = "Seize Nearest"
+	full_name = "Behemoth: Seize (Nearest)"
+	description = "Dash towards the nearest Earth Pillar and grab it."
+	keybind_signal = COMSIG_XENOABILITY_BEHEMOTH_SEIZE_ALTERNATE
+	hotkey_keys = list("E")
+
+/datum/keybinding/xeno/landslide
+	name = "Landslide"
+	full_name = "Behemoth: Landslide"
+	description = "Charge forward in the nearest cardinal direction, affecting eligible targets in a wide path."
+	keybind_signal = COMSIG_XENOABILITY_LANDSLIDE
+	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/geocrush
+	name = "Geocrush"
+	full_name = "Behemoth: Geocrush"
+	description = "Recover all damage recently received, and gain a brief moment of invulnerability, in exchange for a stacking debuff."
+	keybind_signal = COMSIG_XENOABILITY_GEOCRUSH
+	hotkey_keys = list("F")
 
 /datum/keybinding/xeno/primal_wrath
 	name = "Primal Wrath"
@@ -1169,6 +1333,13 @@
 	keybind_signal = COMSIG_XENOABILITY_CHIMERA_BODYSWAP
 	hotkey_keys = list("X")
 
+/datum/keybinding/xeno/chimera_stealth
+	name = "stealth"
+	full_name = "Chimera: Toogle Stealth"
+	description = "Activates invisibility."
+	keybind_signal = COMSIG_XENOABILITY_CHIMERA_STEALTH
+	hotkey_keys = list("C")
+
 /datum/keybinding/xeno/crippling_strike
 	name = "crippling_strike"
 	full_name = "Chimera: Crippling Strike"
@@ -1241,13 +1412,6 @@
 	description = "Stun and blind the target with a web projectile"
 	keybind_signal = COMSIG_XENOABILITY_WEB_SPIT
 	hotkey_keys = list("R")
-
-/datum/keybinding/xeno/create_hugger
-	name = "Create Facehugger"
-	full_name = "Widow: Create Facehugger"
-	description = "Create a facehugger."
-	keybind_signal = COMSIG_XENOABILITY_CREATE_HUGGER
-	hotkey_keys = list("G")
 
 /datum/keybinding/xeno/widow_unleash
 	name = "Unleash Spiderlings"
@@ -1394,3 +1558,57 @@
 	description = "While flying, blast a line of fire in a direction."
 	keybind_signal = COMSIG_XENOABILITY_SCORCHED_LAND
 	hotkey_keys = list("G")
+
+/datum/keybinding/xeno/conqueror_dash
+	name = "Conqueror's Dash"
+	full_name = "Conqueror: Dash"
+	description = "Move in a burst of speed. Double tap any movement direction to dash towards it."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_DASH
+
+/datum/keybinding/xeno/conqueror_will
+	name = "Conqueror's Will"
+	full_name = "Conqueror: Conqueror's Will"
+	description = "Imbue your punches with charged plasma. Upgrades attacks, and allows you to execute powerful combos while this ability is selected."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_WILL
+	hotkey_keys = list("C")
+
+/datum/keybinding/xeno/conqueror_endurance_hold
+	name = "Conqueror's Endurance (Hold)"
+	full_name = "Conqueror: Endurance (Hold)"
+	description = "While the button is held, you will block attacks with your forearms, reducing damage received."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_ENDURANCE_HOLD
+	hotkey_keys = list("Z")
+
+/datum/keybinding/xeno/conqueror_endurance_hold/up(client/user)
+	SEND_SIGNAL(user, COMSIG_XENOABILITY_CONQUEROR_ENDURANCE_UP, TRUE)
+	return ..()
+
+/datum/keybinding/xeno/conqueror_endurance_toggle
+	name = "Conqueror's Endurance (Toggle)"
+	full_name = "Conqueror: Endurance (Toggle)"
+	description = "While toggled, you will block attacks with your forearms, reducing damage received."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_ENDURANCE_TOGGLE
+
+/datum/keybinding/xeno/conqueror_dominance
+	name = "Conqueror's Domination"
+	full_name = "Conqueror: Domination"
+	description = "Teleport towards a target location, distorting reality, and creating powerful shockwaves upon reappearing."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_DOMINATION
+	hotkey_keys = list("E")
+
+/datum/keybinding/xeno/conqueror_obliteration_hold
+	name = "Conqueror's Obliteration (Hold)"
+	full_name = "Conqueror: Obliteration (Hold)"
+	description = "Unleash your latent power. While the button is held, you will create an area of effect that will slowly expand. Releasing the button will attack everyone caught within it."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_OBLITERATION_HOLD
+	hotkey_keys = list("F")
+
+/datum/keybinding/xeno/conqueror_obliteration_hold/up(client/user)
+	SEND_SIGNAL(user, COMSIG_XENOABILITY_CONQUEROR_OBLITERATION_UP, TRUE)
+	return ..()
+
+/datum/keybinding/xeno/conqueror_obliteration_toggle
+	name = "Conqueror's Obliteration (Toggle)"
+	full_name = "Conqueror: Obliteration (Toggle)"
+	description = "Unleash your latent power. While enabled, you will create an area of effect that will slowly expand. Using the ability again will attack everyone caught within it."
+	keybind_signal = COMSIG_XENOABILITY_CONQUEROR_OBLITERATION_TOGGLE

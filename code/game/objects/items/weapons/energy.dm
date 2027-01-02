@@ -90,7 +90,7 @@
 		heat = 3500
 		icon_state = "[initial(icon_state)]_[sword_color]"
 		w_class = WEIGHT_CLASS_BULKY
-		playsound(src, 'sound/weapons/saberon.ogg', 25, 1)
+		playsound(src, 'sound/weapons/saberon.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 	else
 		UnregisterSignal(src, list(COMSIG_ITEM_EQUIPPED_TO_SLOT, COMSIG_ITEM_EQUIPPED_NOT_IN_SLOT, COMSIG_ITEM_UNEQUIPPED))
 		toggle_item_bump_attack(user, FALSE)
@@ -101,7 +101,7 @@
 		heat = 0
 		icon_state = "[initial(icon_state)]"
 		w_class = WEIGHT_CLASS_SMALL
-		playsound(src, 'sound/weapons/saberoff.ogg', 25, 1)
+		playsound(src, 'sound/weapons/saberoff.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 		special_attack?.remove_action(user)
 
 /obj/item/weapon/energy/sword/pirate
@@ -129,18 +129,12 @@
 	force_activated = 50
 	sword_color = "on"
 
-/obj/item/weapon/energy/sword/som/Initialize(mapload)
-	. = ..()
-	set_light_range_power_color(2, 1, COLOR_ORANGE)
-
 /obj/item/weapon/energy/sword/som/switch_state(datum/source, mob/living/user)
 	. = ..()
 	if(active)
 		flick("som_sword_open", src)
-		set_light_on(TRUE)
 	else
 		flick("som_sword_close", src)
-		set_light_on(FALSE)
 
 /obj/item/weapon/energy/sword/som/apply_custom(mutable_appearance/standing, inhands, icon_used, state_used)
 	. = ..()

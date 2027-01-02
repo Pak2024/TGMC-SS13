@@ -262,6 +262,7 @@
 /obj/effect/temp_visual/explosion/Initialize(mapload, radius, color, power)
 	. = ..()
 	set_light(radius, radius, color)
+	addtimer(CALLBACK(src, PROC_REF(stop_explosion_light)), 0.4 SECONDS)
 	set_generated_particles(power)
 	generate_particles(radius)
 	if(iswater(get_turf(src)))
@@ -278,6 +279,9 @@
 	our_image.transform = rotate
 	overlays += our_image //we use an overlay so the explosion and light source are both in the correct location plus so the particles don't rotate with the explosion
 	icon_state = null
+
+/obj/effect/temp_visual/explosion/proc/stop_explosion_light()
+	set_light(0)
 
 ///Generate the particles
 /obj/effect/temp_visual/explosion/proc/generate_particles(radius)
@@ -331,6 +335,66 @@
 	QDEL_NULL(smoke_wave)
 	QDEL_NULL(explosion_smoke)
 	QDEL_NULL(sparks)
+	QDEL_NULL(large_kickup)
+	QDEL_NULL(falling_debris)
+	QDEL_NULL(dirt_kickup)
+	return ..()
+
+/obj/effect/temp_visual/rappel_dust
+	duration = 25
+	///smoke wave particle holder
+	var/obj/effect/abstract/particle_holder/smoke_wave
+	///debris dirt kickup particle holder
+	var/obj/effect/abstract/particle_holder/dirt_kickup
+	///falling debris particle holder
+	var/obj/effect/abstract/particle_holder/falling_debris
+	///large dirt kickup particle holder
+	var/obj/effect/abstract/particle_holder/large_kickup
+
+/obj/effect/temp_visual/rappel_dust/Initialize(mapload, radius, small = FALSE, large = FALSE)
+	. = ..()
+	var/turf/turf_type = get_turf(src)
+	if(iswater(turf_type))
+		smoke_wave = new(src, /particles/wave_water)
+		dirt_kickup = new(src, /particles/water_splash)
+		falling_debris = new(src, /particles/water_falling)
+		large_kickup = new(src, /particles/water_splash_large)
+	else
+		if(small)
+			smoke_wave = new(src, /particles/smoke_wave/small)
+		else
+			smoke_wave = new(src, /particles/smoke_wave)
+
+		dirt_kickup = new(src, /particles/dirt_kickup)
+		if(small)
+			falling_debris = new(src, /particles/falling_debris/small)
+		else
+			falling_debris = new(src, /particles/falling_debris)
+
+		if(large)
+			large_kickup = new(src, /particles/dirt_kickup_large/deva)
+		else
+			large_kickup = new(src, /particles/dirt_kickup_large)
+
+	if(large)
+		smoke_wave.particles.velocity = generator(GEN_CIRCLE, 6 * radius, 6 * radius)
+	else if(small)
+		smoke_wave.particles.velocity = generator(GEN_CIRCLE, 3 * radius, 3 * radius)
+	else
+		smoke_wave.particles.velocity = generator(GEN_CIRCLE, 5 * radius, 5 * radius)
+	addtimer(CALLBACK(src, PROC_REF(set_count_short)), 5)
+	addtimer(CALLBACK(src, PROC_REF(set_count_long)), 10)
+
+/obj/effect/temp_visual/rappel_dust/proc/set_count_short()
+	smoke_wave.particles.count = 0
+	large_kickup.particles.count = 0
+	falling_debris.particles.count = 0
+
+/obj/effect/temp_visual/rappel_dust/proc/set_count_long()
+	dirt_kickup.particles.count = 0
+
+/obj/effect/temp_visual/rappel_dust/Destroy()
+	QDEL_NULL(smoke_wave)
 	QDEL_NULL(large_kickup)
 	QDEL_NULL(falling_debris)
 	QDEL_NULL(dirt_kickup)

@@ -1,6 +1,6 @@
 /datum/ammo/bullet/machinegun //Adding this for the MG Nests (~Art)
 	name = "machinegun bullet"
-	icon_state = "bullet" // Keeping it bog standard with the turret but allows it to be changed.
+	icon_state = "bullet_large"
 	ammo_behavior_flags = AMMO_BALLISTIC
 	hud_state = "minigun"
 	hud_state_empty = "smartgun_empty"
@@ -29,6 +29,7 @@
 
 /datum/ammo/bullet/auto_cannon
 	name = "autocannon high-velocity bullet"
+	icon_state = "bullet_large"
 	hud_state = "minigun"
 	hud_state_empty = "smartgun_empty"
 	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_PASS_THROUGH_TURF|AMMO_PASS_THROUGH_MOVABLE|AMMO_IFF
@@ -75,6 +76,7 @@
 
 /datum/ammo/bullet/smart_minigun
 	name = "smartminigun bullet"
+	icon_state = "bullet_red"
 	bullet_color = COLOR_SOFT_RED //Red bullets to indicate friendly fire restriction
 	hud_state = "smartgun_minigun"
 	hud_state_empty = "smartgun_empty"
@@ -91,3 +93,16 @@
 
 	var/mob/living/living_victim = target_mob
 	living_victim.apply_status_effect(STATUS_EFFECT_SHATTER, shatter_duration)
+
+/datum/ammo/bullet/auto_cannon/anti_tank
+	name = "autocannon solid-shot bullet"
+	hud_state = "railgun_hvap"
+	ammo_behavior_flags = AMMO_BALLISTIC|AMMO_TARGET_TURF
+	damage = 50
+	penetration = 30
+	sundering = 17.5
+	shrapnel_chance = 25
+	autocannon_wall_bonus = 100
+
+/datum/ammo/bullet/auto_cannon/anti_tank/on_hit_mob(mob/target_mob, atom/movable/projectile/proj)
+	staggerstun(target_mob, proj, stagger = 2.5 SECONDS, slowdown = 1.5)

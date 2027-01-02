@@ -227,14 +227,14 @@
 /obj/item/card/id/dogtag/smartgun
 	marine_points = list(CAT_SGSUP = SMARTGUNNER_TOTAL_BUY_POINTS)
 
-/obj/item/card/id/dogtag/robot
-	marine_points = list(CAT_ROBOT = ROBOT_TOTAL_BUY_POINTS)
-
 /obj/item/card/id/dogtag/engineer
 	marine_points = list(CAT_ENGSUP = ENGINEER_TOTAL_BUY_POINTS)
 
 /obj/item/card/id/dogtag/leader
 	marine_points = list(CAT_LEDSUP = LEADER_TOTAL_BUY_POINTS)
+
+/obj/item/card/id/medical
+	marine_points = list(CAT_MEDSUP = MEDIC_TOTAL_BUY_POINTS)
 
 /obj/item/card/id/dogtag/corpsman
 	marine_points = list(CAT_MEDSUP = MEDIC_TOTAL_BUY_POINTS)

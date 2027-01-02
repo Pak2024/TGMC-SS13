@@ -208,9 +208,10 @@
 /obj/structure/ship_ammo/cas/heavygun/examine(mob/user)
 	. = ..()
 	. += "It has [ammo_count] round\s."
+	. += "This will be enough for [ammo_count / ammo_used_per_firing] shot\s."
 
 /obj/structure/ship_ammo/cas/heavygun/show_loaded_desc(mob/user)
-	return "It's loaded with \a [src] containing [ammo_count] round\s."
+	return "It's loaded with \a [src] containing [ammo_count] round\s.<br>This will be enough for [ammo_count / ammo_used_per_firing] shot\s."
 
 /obj/structure/ship_ammo/cas/heavygun/get_turfs_to_impact(turf/impact, attackdir = NORTH)
 	var/turf/beginning = impact
@@ -229,13 +230,13 @@
 	return strafelist
 
 /obj/structure/ship_ammo/cas/heavygun/detonate_on(turf/impact, attackdir = NORTH)
-	playsound(impact, 'sound/effects/casplane_flyby.ogg', 40)
+	playsound(impact, 'sound/effects/casplane_flyby.ogg', 40, FALSE, VERY_LOUD_SOUND_RANGE)
 	strafe_turfs(get_turfs_to_impact(impact, attackdir))
 
 ///Takes the top 3 turfs and miniguns them, then repeats until none left
 /obj/structure/ship_ammo/cas/heavygun/proc/strafe_turfs(list/strafelist)
 	var/turf/strafed
-	playsound(strafelist[1], get_sfx("explosion"), 40, 1, 20, falloff = 3)
+	playsound(strafelist[1], get_sfx("explosion"), 40, 1, LOUD_SOUND_RANGE, falloff = 3)
 	for(var/i=1 to attack_width)
 		strafed = strafelist[1]
 		strafelist -= strafed
@@ -295,15 +296,15 @@
 	name = "high-capacity laser battery"
 	icon_state = "laser_battery"
 	desc = "A high-capacity laser battery used to power laser beam weapons. Moving this will require some sort of lifter."
-	travelling_time = 1 SECONDS
-	ammo_count = 150
-	max_ammo_count = 150
+	travelling_time = 0.5 SECONDS
+	ammo_count = 300
+	max_ammo_count = 300
 	ammo_used_per_firing = 50
 	equipment_type = /obj/structure/dropship_equipment/cas/weapon/laser_beam_gun
 	ammo_name = "charge"
 	transferable_ammo = TRUE
 	warning_sound = 'sound/effects/nightvision.ogg'
-	point_cost = 150
+	point_cost = 100
 	///The length of the beam that will come out of when we fire do both ends xxxoxxx where o is where you click
 	var/laze_radius = 5
 	ammo_type = CAS_LASER_BATTERY
@@ -333,14 +334,15 @@
 
 ///takes the top lazertarget on the stack and fires the lazer at it
 /obj/structure/ship_ammo/cas/laser_battery/proc/process_lazer(list/lazertargets)
-	laser_burn(lazertargets[1])
-	lazertargets -= lazertargets[1]
+	for(var/i in 1 to min(2, length(lazertargets)))
+		laser_burn(lazertargets[1])
+		lazertargets.Cut(1, 2)
 	if(length(lazertargets))
 		INVOKE_NEXT_TICK(src, PROC_REF(process_lazer), lazertargets)
 
 ///Lazer ammo acts on the turf passed in
 /obj/structure/ship_ammo/cas/laser_battery/proc/laser_burn(turf/T)
-	playsound(T, 'sound/effects/pred_vision.ogg', 30, 1)
+	playsound(T, 'sound/effects/pred_vision.ogg', 30, TRUE, LOUD_SOUND_RANGE)
 	for(var/mob/living/L in T)
 		L.adjust_fire_loss(120)
 		L.adjust_fire_stacks(20)
@@ -366,6 +368,8 @@
 	prediction_type = CAS_AMMO_EXPLOSIVE
 
 /obj/structure/ship_ammo/cas/rocket/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	qdel(src)
 
 //this one is air-to-air only
@@ -381,6 +385,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/widowmaker
 
 /obj/structure/ship_ammo/cas/rocket/widowmaker/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(3)
 	cell_explosion(impact, explosion_power, explosion_falloff)
 	qdel(src)
@@ -399,6 +405,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/banshee
 
 /obj/structure/ship_ammo/cas/rocket/banshee/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(3)
 	cell_explosion(impact, explosion_power, explosion_falloff) //more spread out, with flames
 	flame_radius(fire_range, impact)
@@ -416,6 +424,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/keeper
 
 /obj/structure/ship_ammo/cas/rocket/keeper/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(3)
 	cell_explosion(impact, explosion_power, explosion_falloff) //tighter blast radius, but more devastating near center
 	qdel(src)
@@ -432,6 +442,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/fatty
 
 /obj/structure/ship_ammo/cas/rocket/fatty/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(2)
 	cell_explosion(impact, explosion_power, explosion_falloff) //first explosion is small to trick xenos into thinking its a minirocket.
 	addtimer(CALLBACK(src, PROC_REF(delayed_detonation), impact), 3 SECONDS)
@@ -466,6 +478,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/incendiary
 
 /obj/structure/ship_ammo/cas/rocket/napalm/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(3)
 	cell_explosion(impact, explosion_power, explosion_falloff)
 	flame_radius(fire_range, impact, 30, 60) //cooking for a long time
@@ -495,6 +509,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/minirocket
 
 /obj/structure/ship_ammo/cas/unguided_rocket/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(5)
 	cell_explosion(impact, explosion_power, explosion_falloff, adminlog = FALSE)
 	if(!ammo_count)
@@ -528,6 +544,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/minirocket
 
 /obj/structure/ship_ammo/cas/minirocket/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(4)
 	cell_explosion(impact, explosion_power, explosion_falloff, adminlog = FALSE)//no messaging admin, that'd spam them.
 	if(!ammo_count)
@@ -551,6 +569,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/incendiary
 
 /obj/structure/ship_ammo/cas/minirocket/incendiary/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	. = ..()
 	flame_radius(fire_range, impact)
 
@@ -558,19 +578,21 @@
 	name = "MGA-110B phosphorus"
 	desc = "A pack of incendiary phosphorus mini-rockets. Moving this will require some sort of lifter."
 	icon_state = "minirocket_inc_phos"
-	point_cost = 350
+	point_cost = 275
 	travelling_time = 4 SECONDS
 	fire_range = 4
 	prediction_type = CAS_AMMO_INCENDIARY
 	cas_effect = /obj/effect/overlay/blinking_laser/phosphorus // Enemies must know that something serious is coming at them
-	var/datum/effect_system/smoke_spread/phosphorus/smoke
 
 /obj/structure/ship_ammo/cas/minirocket/phosphorus/detonate_on(turf/impact, attackdir = NORTH)
-	. = ..()
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
+	impact.ceiling_debris_check(2)
+	var/datum/effect_system/smoke_spread/phosphorus/smoke = new
 	playsound(loc, 'sound/effects/smoke.ogg', 25, 1, 4)
 	smoke.set_up(6, impact, 7)
 	smoke.start()
-	flame_radius(fire_range, impact, burn_intensity = 75, burn_duration = 45, burn_damage = 15, fire_stacks = 75, colour = "blue")
+	flame_radius(fire_range,impact)
 
 /obj/structure/ship_ammo/cas/minirocket/smoke
 	name = "MGA-108C smoke"
@@ -583,6 +605,8 @@
 	explosion_falloff = 15
 
 /obj/structure/ship_ammo/cas/minirocket/smoke/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(2)
 	cell_explosion(impact, explosion_power, explosion_falloff, adminlog = FALSE)//no messaging admin, that'd spam them.
 	var/datum/effect_system/smoke_spread/tactical/S = new
@@ -600,6 +624,8 @@
 	cas_effect = /obj/effect/overlay/blinking_laser/tfoot
 
 /obj/structure/ship_ammo/cas/minirocket/tangle/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
 	impact.ceiling_debris_check(2)
 	cell_explosion(impact, explosion_power, explosion_falloff, adminlog = FALSE)//no messaging admin, that'd spam them.
 	var/datum/effect_system/smoke_spread/plasmaloss/S = new
@@ -625,3 +651,38 @@
 
 /obj/structure/ship_ammo/cas/minirocket/illumination/proc/drop_cas_flare(turf/impact)
 	new /obj/effect/temp_visual/above_flare(impact)
+
+/obj/structure/ship_ammo/cas/bomblet
+	name = "\improper AOE-50lb 'Dandelions' stack"
+	desc = "A rack of 50-pound explosive bomblets for the bomblet pod."
+	icon = 'icons/obj/structures/ship_bomblet_ammo.dmi'
+	icon_state = "bomb_50"
+	equipment_type = /obj/structure/dropship_equipment/cas/weapon/bomblet_pod
+	ammo_count = 40
+	max_ammo_count = 40
+	ammo_name = "bomblets"
+	travelling_time = 10 SECONDS
+	transferable_ammo = TRUE
+	point_cost = 150
+	ammo_type = CAS_BOMBLET
+	explosion_power = 80
+	explosion_falloff = 40
+	prediction_type = CAS_AMMO_EXPLOSIVE
+
+/obj/structure/ship_ammo/cas/bomblet/detonate_on(turf/impact, attackdir = NORTH)
+	if(try_erp_ads_intercept(impact, src, GLOB.ads_intercept_range))
+		return
+	impact.ceiling_debris_check(2)
+	cell_explosion(impact, explosion_power, explosion_falloff, adminlog = FALSE)
+	if(!ammo_count)
+		QDEL_IN(src, travelling_time)
+
+/obj/structure/ship_ammo/cas/bomblet/medium
+	name = "\improper AOE-75lb 'Poppies' stack"
+	desc = "A rack of 75-pound explosive bomblets for the bomblet pod."
+	icon_state = "bomb_75"
+	ammo_count = 20
+	max_ammo_count = 20
+	travelling_time = 12 SECONDS
+	point_cost = 175
+	explosion_power = 120

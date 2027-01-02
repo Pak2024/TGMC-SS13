@@ -128,6 +128,7 @@
 		pickup(H)
 		deployed = FALSE
 		update_icon()
+		storage_datum.close(H)
 
 /obj/item/storage/box/visual/update_icon_state()
 	. = ..()
@@ -187,7 +188,7 @@
 			var/imagepixel_z = overlay_pixel_y + min(amt_vertical - WRAP(current_iteration - 1, 0, amt_vertical) - 1, total_overlays - current_iteration) * shift_y
 			var/obj/item/relateditem = obj_typepath
 
-			var/mutable_appearance/new_overlay = mutable_appearance('icons/obj/items/items_mini.dmi', initial(relateditem.icon_state_mini))
+			var/mutable_appearance/new_overlay = mutable_appearance(initial(relateditem.icon_mini), initial(relateditem.icon_state_mini))
 			new_overlay.pixel_w = imagepixel_w
 			new_overlay.pixel_z = imagepixel_z
 			. += new_overlay
@@ -217,6 +218,22 @@
 			storage_datum.max_storage_space = max(initial(I.w_class) * storage_datum.storage_slots, storage_datum.max_storage_space)
 			storage_datum.max_w_class = max(initial(I.w_class), storage_datum.max_w_class)
 	return ..()
+
+/obj/item/storage/box/visual/magazine/matter_ammo
+	name = "universal ammunition container box"
+	desc = "A compact box specifically designed to hold universal ammunition boxes and packets."
+	storage_type = /datum/storage/box/visual/magazine
+
+
+/obj/item/storage/box/visual/magazine/matter_ammo/full_box
+	name = "universal box ammunition container "
+	spawn_number = 21
+	spawn_type = /obj/item/matter_ammo_container/box
+
+/obj/item/storage/box/visual/magazine/matter_ammo/full_packets
+	name = "universal packet ammunition container "
+	spawn_number = 32
+	spawn_type = /obj/item/matter_ammo_container/box/packet
 
 // --PREFILLED MAG BOXES--
 

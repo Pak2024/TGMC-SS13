@@ -68,7 +68,8 @@
 
 /datum/beam/Destroy()
 	QDEL_LIST(elements)
-	qdel(visuals)
+	if(visuals)
+		QDEL_NULL(visuals)
 	UnregisterSignal(origin, COMSIG_MOVABLE_MOVED)
 	UnregisterSignal(target, COMSIG_MOVABLE_MOVED)
 	target = null
@@ -142,6 +143,13 @@
 /obj/effect/ebeam/Destroy()
 	owner = null
 	return ..()
+
+/datum/beam/beam_cannon/Start()
+	if(QDELETED(src))
+		return
+	. = ..()
+	if(!QDELETED(src))
+		visuals.particles = new /particles/energy_beam_particles
 
 
 /**

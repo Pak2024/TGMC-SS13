@@ -380,7 +380,7 @@
 	/// Whether the system is currently enabled to activate on landing or not
 	var/enabled = TRUE
 	/// What type of smoke to use
-	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet_type
+	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet_type = /obj/item/explosive/grenade/smokebomb/drain/pellet
 	/// Cooldown for emitting smoke
 	var/cooldown_length = 10 MINUTES
 	COOLDOWN_DECLARE(use_cooldown)
@@ -430,11 +430,11 @@
 		return
 	if(!COOLDOWN_FINISHED(src, use_cooldown))
 		console.say("Emitter system recharging. Unable to deploy smoke.")
-		playsound(console, 'sound/machines/buzz-sigh.ogg', 25)
+		playsound(console, 'sound/machines/buzz-sigh.ogg', 25, FALSE, MEDIUM_SOUND_RANGE)
 		return
 
-	pellet_type = new(landing_spot)
-	pellet_type.activate()
+	var/obj/item/explosive/grenade/smokebomb/drain/pellet/pellet = new pellet_type(landing_spot)
+	pellet.activate()
 
 	COOLDOWN_START(src, use_cooldown, cooldown_length)
 	update_appearance()
@@ -911,8 +911,8 @@
 	desc = "State of the art technology recently acquired by the TGMC, it fires a battery-fed pulsed laser beam at near lightspeed setting on fire everything it touches. Moving this will require some sort of lifter."
 	icon = 'icons/obj/structures/mainship_props64.dmi'
 	firing_sound = 'sound/weapons/gunship_laser.ogg'
-	firing_delay = 50 //5 seconds
-	point_cost = 750
+	firing_delay = 2 SECONDS
+	point_cost = 500
 	dropship_equipment_flags = USES_AMMO|IS_WEAPON|IS_INTERACTABLE
 	ammo_type_used = CAS_LASER_BATTERY
 
@@ -1001,3 +1001,23 @@
 		icon_state = "bomb_pod_installed"
 	else
 		icon_state = "bomb_pod"
+
+/obj/structure/dropship_equipment/cas/weapon/bomblet_pod
+	name = "bomblet pod"
+	icon_state = "bomblet_pod"
+	desc = "A pneumatic launcher capable of carrying up to 40 smaller bombs, generally called 'bomblets'. Moving this will require some sort of lifter."
+	icon = 'icons/obj/structures/ship_bomblet_pod.dmi'
+	firing_sound = 'sound/weapons/gunship_rocketpod.ogg'
+	firing_delay = 0.5 SECONDS
+	point_cost = 450
+	dropship_equipment_flags = USES_AMMO|IS_WEAPON|IS_INTERACTABLE
+	ammo_type_used = CAS_BOMBLET
+
+/obj/structure/dropship_equipment/cas/weapon/bomblet_pod/update_icon_state()
+	. = ..()
+	if(ammo_equipped?.ammo_count)
+		icon_state = "bomblet_pod_loaded"
+	else if(ship_base)
+		icon_state = "bomblet_pod_installed"
+	else
+		icon_state = "bomblet_pod"

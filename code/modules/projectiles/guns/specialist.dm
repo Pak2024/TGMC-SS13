@@ -20,6 +20,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	aim_slowdown = 1
 	gun_skill_category = SKILL_RIFLES
 	wield_delay = 1.2 SECONDS
+	aim_time = 0.7
 
 //Pow! Headshot
 
@@ -66,6 +67,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	recoil = 2
 	scatter = 0
 	movement_acc_penalty_mult = 8
+	shell_speed_mod = 2
 
 	placed_overlay_iconstate = "antimat"
 	var/targetmarker_on = FALSE
@@ -157,7 +159,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	if(laser_target && !line_of_sight(user, laser_target, 24))
 		laser_off()
 		to_chat(user, span_danger("You lose sight of your target!"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 
 /obj/item/weapon/gun/rifle/sniper/antimaterial/zoom(mob/living/user, tileoffset = 11, viewsize = 12) //tileoffset is client view offset in the direction the user is facing. viewsize is how far out this thing zooms. 7 is normal view
 	. = ..()
@@ -192,22 +194,22 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	if(user?.client)
 		user.client.click_intercept = src
 		to_chat(user, span_notice("<b>You activate your target marker and take careful aim.</b>"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 	return TRUE
 
 
 /obj/item/weapon/gun/rifle/sniper/antimaterial/proc/laser_off(mob/user)
 	SIGNAL_HANDLER
+	STOP_PROCESSING(SSobj, src)
 	if(laser_target)
 		deactivate_laser_target()
 		accuracy_mult -= 0.50 //We lose a big accuracy bonus vs the now unlasered target
-		STOP_PROCESSING(SSobj, src)
-		targetmarker_on = FALSE
+	targetmarker_on = FALSE
 	targetmarker_primed = FALSE
 	if(user?.client)
 		user.client.click_intercept = null
 		to_chat(user, span_notice("<b>You deactivate your target marker.</b>"))
-		playsound(user,'sound/machines/click.ogg', 25, 1)
+		playsound(user,'sound/machines/click.ogg', 25, TRUE, SUPPRESSED_SOUND_RANGE)
 	return TRUE
 
 
@@ -316,7 +318,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 		slot_r_hand_str = 'icons/mob/inhands/gun/marksman_righthand_1.dmi',
 	)
 	max_shells = 25 //codex
-	muzzleflash_iconstate = "muzzle_flash_medium"
+
 	caliber = CALIBER_10X28_CASELESS //codex
 	fire_sound = 'sound/weapons/guns/fire/t64.ogg'
 	unload_sound = 'sound/weapons/guns/interact/m4ra_unload.ogg'
@@ -470,7 +472,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 
 /obj/item/weapon/gun/minigun/smart_minigun
 	name = "\improper SG-85 smart handheld gatling gun"
-	desc = "A true monster of providing supportive suppresing fire, the SG-85 is the TGMC's IFF-capable minigun for heavy fire support duty. Boasting a higher firerate than any other handheld weapon. It is chambered in 10x26 caseless."
+	desc = "A true monster of providing supportive suppresing fire, the SG-85 is the TGMC's IFF-capable minigun for heavy fire support duty. Boasting a higher firerate than any other handheld weapon. It is chambered in unique ammunition."
 	icon_state = "minigun_sg"
 	worn_icon_state = "minigun_sg"
 	fire_animation = "minigun_sg_fire"
@@ -529,7 +531,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 
 	gun_firemode_list = list(GUN_FIREMODE_AUTOMATIC)
 	//actions_types = list(/datum/action/item_action/aim_mode) // RUTGMC DELETION
-	aim_fire_delay = 0.1 SECONDS
+	aim_fire_delay = 0.15 SECONDS
 	aim_speed_modifier = 0.1
 
 	gun_features_flags = GUN_AMMO_COUNTER
@@ -551,9 +553,14 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 /obj/item/weapon/gun/rifle/pepperball/pepperball_mini
 	name = "mini pepperball gun"
 	desc = "An attachable version of the PB-12 pepperball gun. It has a smaller magazine size and has a slower rate of fire."
+	icon = 'icons/obj/items/attachments/attachments.dmi'
 	icon_state = "pepperball_mini"
+	worn_icon_list = list(
+		slot_l_hand_str = 'icons/mob/inhands/items_lefthand_1.dmi',
+		slot_r_hand_str = 'icons/mob/inhands/items_righthand_1.dmi',
+	)
 	slot = ATTACHMENT_SLOT_UNDER
-	max_shells = 20
+	max_shells = 40
 	default_ammo_type = /obj/item/ammo_magazine/rifle/pepperball/pepperball_mini
 	allowed_ammo_types = list(/obj/item/ammo_magazine/rifle/pepperball/pepperball_mini)
 	force = 5
@@ -1049,6 +1056,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	)
 	force = 40
 	wield_delay = 1.2 SECONDS
+	muzzleflash_iconstate = "muzzle_flash_pulse"
 	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18,"rail_x" = 31, "rail_y" = 23, "under_x" = 19, "under_y" = 14, "stock_x" = 19, "stock_y" = 14)
 	attachable_allowed = list(
 		/obj/item/attachable/magnetic_harness,
@@ -1093,6 +1101,7 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	)
 	force = 40
 	wield_delay = 1.2 SECONDS
+	muzzleflash_iconstate = "muzzle_flash_pulse"
 	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18,"rail_x" = 31, "rail_y" = 23, "under_x" = 19, "under_y" = 14, "stock_x" = 19, "stock_y" = 14)
 	attachable_allowed = list(
 		/obj/item/attachable/magnetic_harness,
@@ -1108,3 +1117,100 @@ Note that this means that snipers will have a slowdown of 3, due to the scope
 	accuracy_mult = 2
 	scatter = 0
 	movement_acc_penalty_mult = 6
+
+/obj/item/weapon/gun/launcher/rocket/oneuse/anti_tank
+	desc = "This is the premier disposable rocket launcher used throughout the galaxy, it cannot be reloaded or unloaded on the field. This one fires an 84mm AT rocket. Spacebar to shorten or extend it to make it storeable or fireable, respectively."
+	default_ammo_type = /obj/item/ammo_magazine/rocket/oneuse/anti_tank
+	allowed_ammo_types = list(/obj/item/ammo_magazine/rocket/oneuse/anti_tank)
+
+/obj/item/weapon/gun/minigun/vsd_autocannon
+	name = "\improper CC/AT32 Handheld Autocannon"
+	desc = "A Kaizoku Corporation portable autocannon. It fires 20mm high-velocity or solid-shot rounds and can load 40mm explosive ammunition. Its weight makes it hard to shoot accurately on the move."
+	icon = 'icons/obj/items/gun/special64.dmi'
+	icon_state = "at32"
+	worn_icon_state = "at32"
+	worn_icon_list = list(
+		slot_s_store_str = 'icons/mob/suit_slot.dmi',
+		slot_back_str = 'icons/mob/clothing/back.dmi',
+		slot_l_hand_str = 'icons/mob/inhands/gun/special_lefthand_1.dmi',
+		slot_r_hand_str = 'icons/mob/inhands/gun/special_righthand_1.dmi',
+	)
+	equip_slot_flags = ITEM_SLOT_BACK
+	fire_animation = "at32"
+	max_shells = 30 //codex
+	caliber = CALIBER_20 //codex
+	load_method = MAGAZINE //codex
+	fire_sound = 'sound/weapons/guns/fire/autocannon_1.ogg'
+	unload_sound = 'sound/weapons/guns/interact/sniper_heavy_unload.ogg'
+	reload_sound = 'sound/weapons/guns/interact/sniper_heavy_reload.ogg'
+	cocked_sound = 'sound/weapons/guns/interact/minigun_cocked.ogg'
+	default_ammo_type = /obj/item/ammo_magazine/rifle/vsd_autocannon
+	allowed_ammo_types = list(
+		/obj/item/ammo_magazine/rifle/vsd_autocannon,
+		/obj/item/ammo_magazine/rifle/vsd_autocannon/explosive,
+		/obj/item/ammo_magazine/rifle/vsd_autocannon/at,
+	)
+	attachable_allowed = list(/obj/item/attachable/flashlight, /obj/item/attachable/magnetic_harness, /obj/item/attachable/motiondetector, /obj/item/attachable/foldable/bipod, /obj/item/attachable/lasersight)
+	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 19,"rail_x" = 13, "rail_y" = 22, "under_x" = 24, "under_y" = 14, "stock_x" = 24, "stock_y" = 12)
+
+	fire_delay = 0.4 SECONDS
+	wield_delay = 2 SECONDS
+	aim_slowdown = 3
+	accuracy_mult = 0.8 //0.9 with lasersight
+	recoil = 1
+	recoil_unwielded = 5
+	accuracy_mult_unwielded = 0.8
+	movement_acc_penalty_mult = 8
+	damage_falloff_mult = 1.25
+	scatter = 2
+
+	item_flags = TWOHANDED
+
+/obj/item/weapon/gun/rifle/sniper/pmc_railgun
+	name = "\improper SRX-42 anti-tank rail rifle"
+	desc = "A high-end TerraGov mag-rail sniper rifle chambered for heavy rail projectiles. Trigger discipline is highly recommended."
+	icon = 'icons/obj/items/gun/special64.dmi'
+	icon_state = "m42r"
+	worn_icon_state = "m42r"
+	worn_icon_list = list(
+		slot_back_str = 'icons/mob/clothing/back.dmi',
+		slot_l_hand_str = 'icons/mob/inhands/gun/marksman_lefthand_64.dmi',
+		slot_r_hand_str = 'icons/mob/inhands/gun/marksman_righthand_64.dmi',
+	)
+	inhand_x_dimension = 64
+	inhand_y_dimension = 32
+	max_shells = 4 //codex
+	caliber = CALIBER_RAILGUN
+	fire_sound = 'sound/weapons/guns/fire/sniper_heavy.ogg'
+	dry_fire_sound = 'sound/weapons/guns/fire/sniper_empty.ogg'
+	unload_sound = 'sound/weapons/guns/interact/sniper_heavy_unload.ogg'
+	reload_sound = 'sound/weapons/guns/interact/sniper_heavy_reload.ogg'
+	cocked_sound = 'sound/weapons/guns/interact/sniper_heavy_cocked.ogg'
+	default_ammo_type = /obj/item/ammo_magazine/railgun/pmc
+	allowed_ammo_types = list(/obj/item/ammo_magazine/railgun/pmc, /obj/item/ammo_magazine/railgun/pmc/smart, /obj/item/ammo_magazine/railgun/pmc/hvap)
+	force = 35
+	equip_slot_flags = ITEM_SLOT_BACK
+	attachable_allowed = list(
+		/obj/item/attachable/foldable/bipod,
+		/obj/item/attachable/lasersight,
+		/obj/item/attachable/scope/antimaterial,
+		/obj/item/attachable/buildasentry,
+		/obj/item/attachable/sniperbarrel,
+		/obj/item/attachable/scope/nightvision
+	)
+	starting_attachment_types = list(/obj/item/attachable/scope/antimaterial, /obj/item/attachable/sniperbarrel)
+
+	gun_features_flags = GUN_WIELDED_FIRING_ONLY|GUN_WIELDED_STABLE_FIRING_ONLY|GUN_AMMO_COUNTER
+	reciever_flags = AMMO_RECIEVER_MAGAZINES|AMMO_RECIEVER_AUTO_EJECT|AMMO_RECIEVER_CYCLE_ONLY_BEFORE_FIRE
+	attachable_offset = list("muzzle_x" = 32, "muzzle_y" = 18,"rail_x" = 18, "rail_y" = 25, "under_x" = 32, "under_y" = 14, "stock_x" = 20, "stock_y" = 15)
+	actions_types = list(/datum/action/item_action/aim_mode)
+	aim_fire_delay = 1 SECONDS
+	aim_speed_modifier = 2
+
+	windup_delay = 0.5 SECONDS
+	windup_sound = 'sound/weapons/guns/fire/laser_charge_up.ogg'
+	fire_delay = 2 SECONDS
+	accuracy_mult = 1.2
+	recoil = 3
+	burst_amount = 1
+	movement_acc_penalty_mult = 7

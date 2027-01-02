@@ -15,7 +15,9 @@
 	/// e.g. most headsets have different icon_state but they all use the same sprite when shown on the mob's ears.
 	/// also useful for items with many icon_state values when you don't want to make an inhand sprite for each value.
 	var/worn_icon_state = null
-	/// The icon state used to represent this image in "icons/obj/items/items_mini.dmi" Used in /obj/item/storage/box/visual to display tiny items in the box
+	/// Icon file used to display this item inside a visual storage box.
+	var/icon_mini = 'icons/obj/items/items_mini.dmi'
+	/// Icon state used to display this item inside a visual storage box.
 	var/icon_state_mini = "item"
 	/// Byond tick delay between left click attacks
 	var/attack_speed = 11
@@ -278,8 +280,6 @@
 	. = ..()
 	if(.)
 		return
-	if(!user)
-		return
 	if(!istype(user))
 		return
 	if(anchored)
@@ -293,8 +293,11 @@
 		if(!current_storage.remove_from_storage(src, user.loc, user))
 			return
 
-	if(loc == user && !user.temporarilyRemoveItemFromInventory(src))
-		return
+	if(ismob(loc)) //you shouldn't be able to click on items directly if they are on a mob, other than your own inventory.
+		if(loc != user) //stops a tremendous number of exploits and ghost dupes due to byond being shitty.
+			return
+		if(!user.temporarilyRemoveItemFromInventory(src))
+			return
 
 	if(QDELETED(src))
 		return
@@ -529,6 +532,9 @@
 	if(bitslot)
 		var/old_slot = slot
 		slot = slotbit2slotdefine(old_slot)
+
+	if(!H.has_limb_for_slot(slot))
+		return FALSE
 
 	if(H.species && !(slot in mob_equip))
 		return FALSE
@@ -1005,6 +1011,8 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	var/safety = user.get_eye_protection()
 	var/mob/living/carbon/human/H = user
 	var/datum/internal_organ/eyes/E = H.get_organ_slot(ORGAN_SLOT_EYES)
+	if(H.eyes_held_closed)
+		safety = max(safety, 1)
 	switch(safety)
 		if(1)
 			E.take_damage(rand(1, 2), TRUE)
@@ -1015,19 +1023,19 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 			E.take_damage(rand(12, 16), TRUE)
 	if(safety<2)
 		if(E.damage >= E.min_broken_damage)
-			to_chat(H, span_danger("You can't see anything!"))
+			to_chat(H, span_danger("Вы ничего не видите!"))
 			H.blind_eyes(1)
 		else if (E.damage >= E.min_bruised_damage)
-			to_chat(H, span_warning("Your eyes are really starting to hurt. This can't be good for you!"))
+			to_chat(H, span_warning("Глаза сильно болят!"))
 			H.blind_eyes(5)
 		else
 			switch(safety)
 				if(1)
-					to_chat(user, span_warning("Your eyes sting a little."))
+					to_chat(user, span_warning("Глаза слегка щиплет."))
 				if(0)
-					to_chat(user, span_warning("Your eyes burn."))
+					to_chat(user, span_warning("Глаза жжёт."))
 				if(-1)
-					to_chat(user, span_danger("Your eyes itch and burn severely."))
+					to_chat(user, span_danger("Глаза сильно зудят и горят!"))
 
 //This proc is here to prevent Xenomorphs from picking up objects (default attack_hand behaviour)
 //Note that this is overriden by every proc concerning a child of obj unless inherited
@@ -1252,8 +1260,8 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 
 	standing = center_image(standing, inhands ? inhand_x_dimension : worn_x_dimension, inhands ? inhand_y_dimension : worn_y_dimension)
 
-	standing.pixel_x += inhands ? inhand_x_offset : worn_x_offset
-	standing.pixel_y += inhands ? inhand_y_offset : worn_y_offset
+	standing.pixel_w += inhands ? inhand_x_offset : worn_x_offset
+	standing.pixel_z += inhands ? inhand_y_offset : worn_y_offset
 	standing.alpha = alpha
 	standing.color = color
 
@@ -1361,7 +1369,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 ///The basic spin trick
 /obj/item/proc/basic_spin_trick(mob/living/carbon/human/user, direction = 1, obj/item/double)
 	set waitfor = 0
-	playsound(user, 'sound/effects/spin.ogg', 25, 1)
+	playsound(user, 'sound/effects/spin.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 	if(double)
 		user.visible_message("[user] deftly flicks and spins [src] and [double]!", span_notice("You flick and spin [src] and [double]!"))
 		animation_wrist_flick(double, 1)
@@ -1369,7 +1377,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 		user.visible_message("[user] deftly flicks and spins [src]!", span_notice("You flick and spin [src]!"))
 	animation_wrist_flick(src, direction)
 	sleep(0.3 SECONDS)
-	if(loc && user) playsound(user, 'sound/effects/thud.ogg', 25, 1)
+	if(loc && user) playsound(user, 'sound/effects/thud.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 
 ///The fancy trick. Woah.
 /obj/item/proc/throw_catch_trick(mob/living/carbon/human/user)
@@ -1393,7 +1401,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	if(!loc || !user)
 		return
 	invisibility = 0
-	playsound(user, 'sound/effects/thud.ogg', 25, 1)
+	playsound(user, 'sound/effects/thud.ogg', 25, 1, MEDIUM_SOUND_RANGE)
 
 	if(user.get_active_held_item() != src)
 		return
@@ -1539,7 +1547,8 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	if(user.a_intent == INTENT_HELP)
 		throw_at(user, 4 + psi_power, psi_power, user, TRUE)
 	else
-		var/target = get_turf_in_angle(Get_Angle(user, src), src, 7)
+		var/user_turf = get_turf(user)
+		var/target = get_turf_at_angle_ranged(user_turf, Get_Angle(user_turf, src), 7)
 		throw_at(target, 4 + psi_power, psi_power, user, TRUE)
 	return list(3 SECONDS, 10)
 

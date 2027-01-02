@@ -8,7 +8,6 @@
 	unload_sound = 'sound/weapons/guns/interact/pistol_unload.ogg'
 	reload_sound = 'sound/weapons/guns/interact/pistol_reload.ogg'
 	cocked_sound = 'sound/weapons/guns/interact/pistol_cocked.ogg'
-	muzzleflash_iconstate = "muzzle_flash_light"
 	load_method = MAGAZINE //codex
 	equip_slot_flags = ITEM_SLOT_BELT
 	w_class = WEIGHT_CLASS_NORMAL
@@ -308,7 +307,6 @@
 	icon_state = "deagle"
 	worn_icon_state = "deagle"
 	caliber = CALIBER_50AE //codex
-	muzzleflash_iconstate = "muzzle_flash_medium"
 	max_shells = 7 //codex
 	fire_sound = 'sound/weapons/guns/fire/deagle.ogg'
 	dry_fire_sound = 'sound/weapons/guns/fire/deagle_empty.ogg'
@@ -767,7 +765,6 @@ It is a modified Beretta 93R, and can fire three round burst or single fire. Whe
 	desc = "A powerful sidearm issued mainly to highly trained elite assassin necro-cyber-agents."
 	icon_state = "c70"
 	worn_icon_state = "c70"
-	muzzleflash_iconstate = "muzzle_flash_medium"
 	caliber = CALIBER_70MANKEY //codex
 	max_shells = 300 //codex
 	default_ammo_type = /obj/item/ammo_magazine/pistol/chimp
@@ -870,3 +867,18 @@ It is a modified Beretta 93R, and can fire three round burst or single fire. Whe
 	scatter_unwielded = 7
 	recoil = -2
 	recoil_unwielded = 2
+
+/obj/item/weapon/gun/pistol/standard_pistol/standard
+	starting_attachment_types = list(/obj/item/attachable/lace, /obj/item/attachable/reddot, /obj/item/attachable/lasersight)
+
+//-------------------------------------------------------
+//PP-7 Plasma Pistol
+
+/obj/item/weapon/gun/pistol/standard_heavypistol/tactical
+	starting_attachment_types = list(/obj/item/attachable/reddot)
+
+/obj/item/weapon/gun/pistol/highpower/standard
+	starting_attachment_types = list(/obj/item/attachable/lace, /obj/item/attachable/reddot, /obj/item/attachable/gyro)
+
+//-------------------------------------------------------
+//VP70

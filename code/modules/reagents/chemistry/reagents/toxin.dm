@@ -11,6 +11,8 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.5
 	taste_description = "bitterness"
 	taste_multi = 1.2
+	cryoblacklist = TRUE
+	reagent_ui_priority = REAGENT_UI_TOXINS
 
 /datum/reagent/toxin/on_mob_life(mob/living/L, metabolism)
 	if(toxpwr)
@@ -107,6 +109,7 @@
 	color = COLOR_TOXIN_MINTTOXIN
 	toxpwr = 0
 	taste_description = "mint"
+	reagent_ui_priority = REAGENT_UI_MUNDANE // not currently implimented, so it's inert
 
 /datum/reagent/toxin/carpotoxin
 	name = "Carpotoxin"
@@ -122,6 +125,7 @@
 	color = COLOR_TOXIN_HUSKPOWDER
 	toxpwr = 0.5
 	taste_description = "death"
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/toxin/huskpowder/on_mob_add(mob/living/L, metabolism)
 	if(isyautja(L)||isxeno(L))
@@ -172,6 +176,7 @@
 	description = "A chemical mix good for growing plants with."
 	toxpwr = 0.2 //It's not THAT poisonous.
 	color = COLOR_TOXIN_FERTILIZER
+	reagent_ui_priority = REAGENT_UI_SPACEA // current toxpwr formula makes it do 0.1 toxin, which will be healed by a healthy organ
 
 /datum/reagent/toxin/fertilizer/eznutrient
 	name = "EZ Nutrient"
@@ -241,6 +246,7 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.5
 	overdose_threshold = REAGENTS_OVERDOSE * 0.5
 	overdose_crit_threshold = REAGENTS_OVERDOSE_CRITICAL * 0.5
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/toxin/chloralhydrate/on_mob_life(mob/living/L, metabolism)
 	switch(current_cycle)
@@ -265,6 +271,7 @@
 	toxpwr = 0
 	overdose_threshold = REAGENTS_OVERDOSE
 	trait_flags = CHEARTSTOPPER
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/toxin/potassium_chloride/overdose_process(mob/living/L, metabolism)
 	if(iscarbon(L))
@@ -284,6 +291,7 @@
 	description = "A specific chemical based on Potassium Chloride to stop the heart for surgery. Not safe to eat!"
 	color = COLOR_TOXIN_POTASSIUM_CHLORIDE
 	toxpwr = 2
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/toxin/potassium_chlorophoride/on_mob_life(mob/living/L, metabolism)
 	if(L.stat != UNCONSCIOUS)
@@ -305,6 +313,7 @@
 	custom_metabolism = 0
 	toxpwr = 0
 	taste_description = "ow ow ow"
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE // It's a testing chem
 
 /datum/reagent/toxin/pain/on_mob_life(mob/living/L, metabolism)
 	L.reagent_pain_modifier = volume
@@ -408,7 +417,9 @@
 	color = COLOR_TOXIN_NANITES
 	custom_metabolism = REAGENTS_METABOLISM * 5
 	medbayblacklist = TRUE
+	cryoblacklist = TRUE
 	reactindeadmob = FALSE
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/toxin/nanites/on_mob_add(mob/living/L, metabolism)
 	to_chat(L, span_userdanger("Your body begins to twist and deform! Get out of the razorburn!"))
@@ -633,6 +644,7 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.25
 	overdose_threshold = 20
 	overdose_crit_threshold = 50
+	reagent_ui_priority = REAGENT_UI_IMMEDIATE
 
 /datum/reagent/zombium/on_mob_life(mob/living/L, metabolism)
 	. = ..()
@@ -765,4 +777,63 @@
 
 /datum/reagent/medicine/xenojelly/on_mob_delete(mob/living/L, metabolism)
 	REMOVE_TRAIT(L, TRAIT_IGNORE_SUFFOCATION, REAGENT_TRAIT(src))
+	return ..()
+
+/datum/reagent/toxin/poxomelanin
+	name = "Poxomelanin"
+	description = "A synthetic nerve agent that is biochemically similar to melanin. Causes tiredness, lose of focus, weakness and painful muscle spasms, while also slowly purging common painkillers. Unlike other chemical agents, the severity of it's effects depend directly on it's concentration in an organism's blood. Metabolises relatively slowly due to it's resemblance to a natural hormone."
+	reagent_state = LIQUID
+	color = "#666666"
+	overdose_threshold = 24
+	custom_metabolism = REAGENTS_METABOLISM * 0.9
+	toxpwr = 0
+	purge_list = list(
+		/datum/reagent/medicine/paracetamol,
+		/datum/reagent/medicine/tramadol,
+		/datum/reagent/medicine/oxycodone
+	)
+	purge_rate = 0.7
+	///was added to scatter and subtracted from accuracy last life tick
+	var/last_scaccuracy_mod = 0
+
+/datum/reagent/toxin/poxomelanin/on_mob_life(mob/living/L, metabolism)
+	var/concentration = L.reagents.get_reagent_amount(/datum/reagent/toxin/poxomelanin)
+	var/slowdown_modifier = 0.5
+	var/tiredness = 0
+
+	L.adjust_mob_scatter(-last_scaccuracy_mod) //undo last tick's effects
+	L.adjust_mob_accuracy(last_scaccuracy_mod)
+	last_scaccuracy_mod = 0
+	switch(concentration)
+		if(1 to 5)
+			L.reagent_pain_modifier -= PAIN_REDUCTION_LIGHT
+			slowdown_modifier = 0.5
+			tiredness = (1*effect_str)
+			last_scaccuracy_mod = concentration/2 // linear from 0 to 2.5
+		if(6 to 15)
+			L.reagent_pain_modifier -= PAIN_REDUCTION_MEDIUM
+			slowdown_modifier = 1
+			tiredness = (5*effect_str)
+			last_scaccuracy_mod = 2.5 + (concentration-5)/4 //linear from 2.5 to 5
+		if(16 to INFINITY)
+			L.reagent_pain_modifier -= PAIN_REDUCTION_HEAVY //Kept to a fairly low cap since this is supposed to be more of a debuff chemical rather than being the primary weapon when using pox rounds.
+			slowdown_modifier = 1.5
+			tiredness = (10*effect_str)
+			last_scaccuracy_mod = 5 + min(5, (concentration-15)/3) //linear from 5 at 15 to 10 at 30, never goes over 10
+	L.adjust_mob_scatter(last_scaccuracy_mod)
+	L.adjust_mob_accuracy(-last_scaccuracy_mod)
+	L.add_movespeed_modifier(MOVESPEED_ID_POXOMELANIN, TRUE, 0, NONE, TRUE, 2 * slowdown_modifier) //Fairly light slowdowns, but still impactful. Hope you have buddies or some cover.
+	var/stamina_loss_limit = L.maxHealth * 0.3
+	var/applied_damage = clamp(tiredness, 0, (stamina_loss_limit - L.get_stamina_loss())) //Xeno neurotoxin but far less potent and cannot stamcrit
+	L.adjust_stamina_loss(applied_damage)
+
+	return ..()
+
+/datum/reagent/toxin/poxomelanin/overdose_process(mob/living/L, metabolism)
+	L.blur_eyes(5)
+
+/datum/reagent/toxin/poxomelanin/on_mob_delete(mob/living/L, metabolism)
+	L.remove_movespeed_modifier(MOVESPEED_ID_POXOMELANIN)
+	L.adjust_mob_scatter(-last_scaccuracy_mod)
+	L.adjust_mob_accuracy(last_scaccuracy_mod)
 	return ..()

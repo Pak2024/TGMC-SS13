@@ -7,10 +7,25 @@
 	contains = list(/obj/item/weapon/gun/energy/lasgun/lasrifle/tesla)
 	cost = 600
 
-/datum/supply_packs/weapons/e50
-	name = "E-50 laser emitter"
-	contains = list(/obj/item/weapon/gun/energy/lasgun/lasrifle/e50)
+/datum/supply_packs/weapons/beam_cannon
+	name = "E-50 Beam Cannon"
+	contains = list(/obj/item/weapon/gun/energy/beam_cannon)
 	cost = 400
+
+/datum/supply_packs/weapons/nut_drone
+	name = "NUT Disposable Drone (x1)"
+	cost = 50
+	contains = list(/obj/item/weapon/gun/rifle/drone/nut)
+
+/datum/supply_packs/weapons/air_defense
+	name = "ACADS01 Air Defense System"
+	cost = 200
+	contains = list(/obj/item/storage/box/crate/sentry/ads)
+
+/datum/supply_packs/weapons/air_defense_ammo
+	name = "ACADS01 Flak Magazine"
+	cost = 50
+	contains = list(/obj/item/ammo_magazine/sentry/ads_system)
 
 /datum/supply_packs/weapons/tx55
 	name = "AR-55 OICW rifle"
@@ -21,6 +36,26 @@
 	name = "PB-12 pepperball gun"
 	contains = list(/obj/item/weapon/gun/rifle/pepperball)
 	cost = 100
+
+/datum/supply_packs/weapons/b11
+	name = "B11 smart scope"
+	contains = list(/obj/item/attachable/b11_scope)
+	cost = 100
+
+/datum/supply_packs/weapons/b15
+	name = "B15 smart scope"
+	contains = list(/obj/item/attachable/b15_scope)
+	cost = 100
+
+/datum/supply_packs/weapons/lok_ammo
+	name = "Lok-0.5 Smart Rifle magazine"
+	contains = list(/obj/item/ammo_magazine/rifle/lok)
+	cost = 50
+
+/datum/supply_packs/weapons/lok_ammo_box
+	name = "Lok-0.5 Smart Rifle Ammo Box"
+	contains = list(/obj/item/ammo_magazine/packet/lok_guide_rounds)
+	cost = 75
 
 /datum/supply_packs/weapons/railgun
 	name = "SR-220 railgun"

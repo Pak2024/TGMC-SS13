@@ -57,7 +57,7 @@
 	root.Shake(pixelshiftx, pixelshifty, duration, shake_interval)
 
 /obj/hitbox/footstep_override(atom/movable/source, list/footstep_overrides)
-	footstep_overrides[FOOTSTEP_HULL] = 4.5
+	footstep_overrides[FOOTSTEP_HULL] = get_footstep_layer(root.layer, root.plane)
 
 ///signal handler for handling PASS_WALKOVER
 /obj/hitbox/proc/can_cross_hitbox(datum/source, atom/mover)
@@ -98,14 +98,23 @@
 	SET_PLANE_IMPLICIT(new_desant, ABOVE_GAME_PLANE)
 	RegisterSignal(new_desant, COMSIG_QDELETING, PROC_REF(on_desant_del))
 	root.add_desant(new_desant)
+	if(isxeno(new_desant))
+		var/mob/living/carbon/xenomorph/X = new_desant
+		X.update_wounds()
 
 ///Removes a desant
 /obj/hitbox/proc/remove_desant(atom/movable/desant)
-	SET_PLANE_IMPLICIT(desant, LAZYACCESS(tank_desants, desant))
+	var/old_plane = LAZYACCESS(tank_desants, desant)
+	if(isnull(old_plane)) //not ours, or already removed. Never write a null plane, that makes the desant invisible
+		old_plane = GAME_PLANE
+	SET_PLANE_IMPLICIT(desant, old_plane)
 	desant.remove_traits(list(TRAIT_TANK_DESANT, TRAIT_NOSUBMERGE), VEHICLE_TRAIT)
 	LAZYREMOVE(tank_desants, desant)
 	UnregisterSignal(desant, COMSIG_QDELETING)
 	root.remove_desant(desant)
+	if(isxeno(desant))
+		var/mob/living/carbon/xenomorph/X = desant
+		X.update_wounds()
 
 ///signal handler when someone jumping lands on us
 /obj/hitbox/proc/on_jump_landed(datum/source, atom/movable/lander)
@@ -123,6 +132,8 @@
 /obj/hitbox/proc/on_exited(atom/source, atom/movable/AM, direction)
 	SIGNAL_HANDLER
 	if(!HAS_TRAIT(AM, TRAIT_TANK_DESANT))
+		return
+	if(!(AM in tank_desants)) //the trait is global, only the hitbox that owns this desant may remove it
 		return
 	if(AM.loc in locs)
 		return
@@ -189,11 +200,10 @@
 	//Due to this being a hot proc this part here is inlined and set on a by-hitbox-size basis
 	/////////////////////////////
 	var/turf/centerturf = get_step(get_step(root, direction), direction)
-	var/list/enteringturfs = list(centerturf)
-	enteringturfs += get_step(centerturf, turn(direction, 90))
-	enteringturfs += get_step(centerturf, turn(direction, -90))
+	var/list/enteringturfs = get_bump_turfs(centerturf, direction)
 	/////////////////////////////
 	var/canstep = TRUE
+	//Это первая итерация попытки проезда. Тут просто тараним.
 	for(var/turf/T AS in enteringturfs)	//No break because we want to crush all the turfs before we start trying to move
 		if(!T.Enter(root, direction))	//Check if we can cross the turf first/bump the turf
 			canstep = FALSE
@@ -205,7 +215,27 @@
 				continue
 			root.Bump(AM) //manually call bump on everything
 			canstep = FALSE
+	//Если мы не смогли проехать - значит мы что-то протаранили. Нужно провести повторную проверку что в старых турфах.
+	if(!canstep) //Код ниже лишь узнаёт, можно ли повторно проехать. Если можно - оставляем тру, танк едет.
+		canstep = TRUE
+		centerturf = get_step(get_step(root, direction), direction)
+		enteringturfs = get_bump_turfs(centerturf, direction)
+		for(var/turf/T AS in enteringturfs)
+			if(!T.Enter(root, direction))
+				canstep = FALSE
+				break
+
 	return canstep ? NONE : COMPONENT_DRIVER_BLOCK_MOVE
+
+
+
+/obj/hitbox/proc/get_bump_turfs(turf/start_turf, direction)
+	var/list/turfs = list(start_turf)
+	LAZYADD(turfs, get_step(start_turf, turn(direction, 90)))
+	LAZYADD(turfs, get_step(start_turf, turn(direction, -90)))
+	return turfs
+
+
 
 /obj/hitbox/CanAllowThrough(atom/movable/mover, turf/target)
 	. = ..()
@@ -254,6 +284,17 @@
 	vehicle_width = 64
 	bound_x = 0
 	bound_y = -32
+
+/obj/hitbox/medium/owner_turned(datum/source, old_dir, new_dir)
+	. = ..()
+	if(!.)
+		return
+	var/list/old_locs = locs.Copy()
+	bound_height = vehicle_length
+	bound_width = vehicle_width
+	bound_x = initial(bound_x)
+	bound_y = initial(bound_y)
+	SEND_SIGNAL(src, COMSIG_MULTITILE_VEHICLE_ROTATED, loc, new_dir, null, old_locs)
 
 /obj/hitbox/medium/on_attempt_drive(atom/movable/movable_parent, mob/living/user, direction)
 	if(ISDIAGONALDIR(direction))
@@ -416,6 +457,51 @@
 	return COMPONENT_DRIVER_BLOCK_MOVE
 
 //Some hover specific stuff for the SOM tank
+/obj/hitbox/rectangle/som_tank/Initialize(mapload, obj/vehicle/new_root)
+	. = ..()
+	owner_turned(new_root, 0, new_root.dir)
+
+/obj/hitbox/rectangle/som_tank/on_attempt_drive(atom/movable/movable_parent, mob/living/user, direction)
+	if(!(direction in GLOB.cardinals))
+		return COMPONENT_DRIVER_BLOCK_MOVE
+	var/obj/vehicle/sealed/armored/armor = root
+	var/turning = direction != root.dir && direction != REVERSE_DIR(root.dir) && (!armor.strafe || user.client?.keys_held["Alt"])
+	var/turf/destination = turning ? get_turf(root) : get_step(root, direction)
+	if(!destination)
+		return COMPONENT_DRIVER_BLOCK_MOVE
+
+	// Check the entire new footprint; the chassis itself moves with forceMove.
+	var/facing = turning ? direction : root.dir
+	var/offset_x = facing == WEST ? -2 : -1
+	var/offset_y = facing == SOUTH ? -2 : -1
+	var/vertical = facing == NORTH || facing == SOUTH
+	var/tiles_wide = (vertical ? vehicle_width : vehicle_length) / 32
+	var/tiles_high = (vertical ? vehicle_length : vehicle_width) / 32
+	var/list/previous_tiles = locs.Copy()
+	var/can_move = TRUE
+	for(var/dx in 0 to tiles_wide - 1)
+		for(var/dy in 0 to tiles_high - 1)
+			var/turf/tile = locate(destination.x + offset_x + dx, destination.y + offset_y + dy, destination.z)
+			if(!tile)
+				can_move = FALSE
+				continue
+			if(tile in previous_tiles)
+				continue
+			if(!tile.Enter(root, direction))
+				can_move = FALSE
+			for(var/atom/movable/obstacle AS in tile.contents)
+				if(obstacle.CanPass(root))
+					continue
+				root.Bump(obstacle)
+				can_move = FALSE
+
+	if(!can_move)
+		return COMPONENT_DRIVER_BLOCK_MOVE
+	if(turning)
+		root.setDir(direction)
+		return COMPONENT_DRIVER_BLOCK_MOVE
+	return NONE
+
 /obj/hitbox/rectangle/som_tank/get_projectile_loc(obj/item/armored_weapon/weapon)
 	return get_step(get_step(src, root.dir), root.dir)
 
@@ -475,6 +561,12 @@
 			bound_y = -32
 			root.pixel_x = -40
 			root.pixel_y = -32
+
+	//the bounds changed, anyone who is no longer under the hitbox must stop riding, otherwise they get dragged along while floating
+	for(var/atom/movable/desant AS in tank_desants.Copy())
+		if(desant.loc in locs)
+			continue
+		remove_desant(desant)
 
 	SEND_SIGNAL(src, COMSIG_MULTITILE_VEHICLE_ROTATED, loc, new_dir, null, old_locs)
 

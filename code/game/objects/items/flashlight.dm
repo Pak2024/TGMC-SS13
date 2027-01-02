@@ -43,7 +43,7 @@
 /obj/item/flashlight/attack_alien(mob/living/carbon/xenomorph/xeno_attacker, isrightclick = FALSE)
 	if(turn_light(xeno_attacker, FALSE) != CHECKS_PASSED)
 		return
-	playsound(loc, SFX_ALIEN_CLAW_METAL, 25, 1)
+	playsound(loc, SFX_ALIEN_CLAW_METAL, 25, 1, MEDIUM_SOUND_RANGE)
 	xeno_attacker.do_attack_animation(src, ATTACK_EFFECT_CLAW)
 	to_chat(xeno_attacker, span_warning("We disable the metal thing's lights.") )
 
@@ -62,7 +62,7 @@
 		to_chat(user, "You cannot turn the light on while in [user.loc].")
 		return FALSE
 	if(activation_sound && (turn_light(user, !light_on) != STILL_ON_COOLDOWN))
-		playsound(get_turf(src), activation_sound, 15, 1)
+		playsound(get_turf(src), activation_sound, 15, 1, SHORT_SOUND_RANGE)
 	return TRUE
 
 /obj/item/flashlight/screwdriver_act(mob/living/user, obj/item/I)
@@ -88,25 +88,28 @@
 
 		var/mob/living/carbon/human/H = M	//mob has protective eyewear
 		if(ishuman(M) && ((H.head && H.head.inventory_flags & COVEREYES) || (H.wear_mask && H.wear_mask.inventory_flags & COVEREYES) || (H.glasses && H.glasses.inventory_flags & COVEREYES)))
-			to_chat(user, span_notice("You're going to need to remove that [(H.head && H.head.inventory_flags & COVEREYES) ? "helmet" : (H.wear_mask && H.wear_mask.inventory_flags & COVEREYES) ? "mask": "glasses"] first."))
+			to_chat(user, span_notice("Сначала снимите [(H.head && H.head.inventory_flags & COVEREYES) ? "шлем" : (H.wear_mask && H.wear_mask.inventory_flags & COVEREYES) ? "маску" : "очки"]."))
 			return
 
 		if(M == user)	//they're using it on themselves
 			M.flash_act()
-			M.visible_message(span_notice("[M] directs [src] to [M.p_their()] eyes."), \
-								span_notice("You wave the light in front of your eyes! Trippy!"))
+			M.visible_message(span_notice("[M] светит себе в глаза."), \
+								span_notice("Вы светите себе в глаза. Всё плывёт!"))
 			return
 
-		user.visible_message(span_notice("[user] directs [src] to [M]'s eyes."), \
-							span_notice("You direct [src] to [M]'s eyes."))
+		user.visible_message(span_notice("[user] проверяет реакцию зрачков у [M]."), \
+							span_notice("Вы направляете свет в глаза [M]."))
 
 		if(ishuman(M))	//robots and aliens are unaffected
-			var/mob/living/carbon/C = M
-			if(C.stat == DEAD || C.disabilities & BLIND)	//mob is dead or fully blind
-				to_chat(user, span_notice("[C] pupils does not react to the light!"))
-			else	//they're okay!
-				C.flash_act()
-				to_chat(user, span_notice("[C]'s pupils narrow."))
+			if(H.stat == CONSCIOUS && H.can_auto_blink())
+				H.release_eyes()
+			if(H.stat == DEAD || (H.disabilities & BLIND) || !H.has_eyes())
+				to_chat(user, span_notice("Зрачки [H] не реагируют на свет!"))
+				return
+			H.flash_act()
+			if(H.stat == CONSCIOUS && H.can_auto_blink())
+				H.emote("rapidblink", intentional = FALSE)
+			to_chat(user, span_notice("Зрачки [H] сужаются."))
 	else
 		return ..()
 
@@ -168,11 +171,11 @@
 	if(!usr.stat)
 		attack_self(usr)
 
-/obj/item/flashlight/lamp/attack_alien(mob/living/carbon/xenomorph/xeno_attacker, damage_amount = xeno_attacker.xeno_caste.melee_damage, damage_type = BRUTE, damage_flag = MELEE, effects = TRUE, armor_penetration = 0, isrightclick = FALSE)
+/obj/item/flashlight/lamp/attack_alien(mob/living/carbon/xenomorph/xeno_attacker, damage_amount = xeno_attacker.xeno_caste.melee_damage, damage_type = BRUTE, damage_flag = MELEE, effects = TRUE, armor_penetration = xeno_attacker.xeno_caste.melee_ap, isrightclick = FALSE)
 	if(xeno_attacker.status_flags & INCORPOREAL)
 		return FALSE
 	xeno_attacker.do_attack_animation(src, ATTACK_EFFECT_SMASH)
-	playsound(loc, 'sound/effects/metalhit.ogg', 20, TRUE)
+	playsound(loc, 'sound/effects/metalhit.ogg', 20, TRUE, MEDIUM_SOUND_RANGE)
 	xeno_attacker.visible_message(span_danger("\The [xeno_attacker] smashes [src]!"), \
 	span_danger("We smash [src]!"), null, 5)
 	deconstruct(FALSE)

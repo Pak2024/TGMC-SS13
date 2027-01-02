@@ -294,7 +294,7 @@
 /mob/living/silicon/ai/proc/relay_speech(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode)
 	var/start = "Relayed Speech: "
 	var/namepart = "[speaker.GetVoice()][speaker.get_alt_name()]"
-	var/hrefpart = "<a href='byond://?src=[REF(src)];track=[html_encode(namepart)]'>"
+	var/hrefpart = "<a href='byond://?src=[REF(src)];track=[url_encode(namepart)]'>"
 	var/jobpart
 	var/speech_part = lang_treat(speaker, message_language, raw_message, spans, message_mode)
 
@@ -306,7 +306,7 @@
 		jobpart = "Unknown"
 
 
-	var/rendered = "<i><span class='game say'>[start][span_name("[hrefpart][namepart] ([jobpart])</a> ")][span_message("[speech_part]")]</span></i>"
+	var/rendered = "<i><span class='game say'>[start][span_name("[hrefpart][html_encode(namepart)] ([html_encode(jobpart)])</a> ")][span_message("[speech_part]")]</span></i>"
 
 	create_chat_message(speaker, message_language, raw_message, spans, message_mode)
 	show_message(rendered, 2)
@@ -554,7 +554,7 @@
 		var/generaldirection = "north"
 		if(istype(A, /obj/effect/xenomorph/acid)) //special check for acid
 			var/obj/effect/xenomorph/acid/pingedacid = A
-			playsound(M, 'sound/machines/beepalert.ogg', 25)
+			playsound(M, 'sound/machines/beepalert.ogg', 25, FALSE, MEDIUM_SOUND_RANGE)
 			to_chat(M, span_alert("AI telemetry indicates that the <b>[pingedacid.acid_t]</b> which is <b>[newdistance]</b> units away at: [AREACOORD_NO_Z(A)] is <b> being melted</b>! by [pingedacid.name]!"))
 			return
 		if(newdistance <= AI_PING_RADIUS && newdistance != 0)
@@ -572,11 +572,11 @@
 			else if(A.x - M.x >= 0 && A.y - M.y >= 0) //northeast
 				generaldirection = pick("northeast","north","east")
 
-			playsound(M, 'sound/machines/beepalert.ogg', 25)
+			playsound(M, 'sound/machines/beepalert.ogg', 25, FALSE, MEDIUM_SOUND_RANGE)
 			to_chat(M, span_alert("<b>ALERT! The ship AI has detected Hostile/Unknown: [A.name] at: [AREACOORD_NO_Z(A)].</b>"))
 			to_chat(M, span_alert("AI telemetry indicates that <b>[A.name]</b> is <b>[newdistance]</b> units away to the <b>[generaldirection]</b>."))
 		else //if the receiver is outside AI_PING_RADIUS, give them a name and coords
-			playsound(M, 'sound/machines/twobeep.ogg', 20)
+			playsound(M, 'sound/machines/twobeep.ogg', 20, FALSE, MEDIUM_SOUND_RANGE)
 			to_chat(M, span_notice("<b>ALERT! The ship AI has detected Hostile/Unknown: [A.name] at: [AREACOORD_NO_Z(A)].</b>"))
 
 /mob/living/silicon/ai/proc/update_minimap_icon()

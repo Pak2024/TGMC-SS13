@@ -50,6 +50,12 @@
 	new /obj/item/tool/surgery/bonesetter(src)
 	new /obj/item/tool/surgery/FixOVein(src)
 	new /obj/item/tool/surgery/suture(src)
+	var/soap_type
+	if(prob(1))
+		soap_type = /obj/item/tool/soap/syndie
+	else
+		soap_type = pick(/obj/item/tool/soap, /obj/item/tool/soap/nanotrasen, /obj/item/tool/soap/deluxe)
+	new soap_type(src)
 
 /obj/item/armor_module/storage/uniform/holster
 	name = "shoulder holster"
@@ -95,3 +101,17 @@
 	desc = "A handgun holster. Made of expensive leather."
 	icon_state = "holster"
 	worn_icon_state = "holster_low"
+
+/obj/item/armor_module/storage/uniform/black_vest/sling
+	name = "black sling pouch"
+	icon_state = "webbing"
+	color = COLOR_ALMOST_BLACK
+
+/obj/item/armor_module/storage/uniform/brown_vest/sling
+	name = "brown sling pouch"
+	icon_state = "webbing"
+
+/obj/item/armor_module/storage/uniform/white_vest/sling
+	name = "white sling pouch"
+	icon_state = "webbing"
+	color = COLOR_SILVER

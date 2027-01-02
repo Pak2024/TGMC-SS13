@@ -93,7 +93,7 @@
 	desc = "A hefty container stuffed to the absolute brim with 500 rounds for the SG-85 powerpack."
 	icon_state = "box_smartminigun"
 	default_ammo = /datum/ammo/bullet/smart_minigun
-	caliber = CALIBER_10X26_CASELESS
+	caliber = CALIBER_SG85
 	current_rounds = 500
 	max_rounds = 500
 
@@ -218,13 +218,13 @@
 
 /obj/item/ammo_magazine/packet/p10x20mm
 	name = "packet of 10x20mm"
-	desc = "A packet containing 125 rounds of 10x20mm caseless."
+	desc = "A packet containing 240 rounds of 10x20mm caseless."
 	icon_state = "box_10x20mm"
 	caliber = CALIBER_10X20_CASELESS
 	default_ammo = /datum/ammo/bullet/smg
 	w_class = WEIGHT_CLASS_SMALL
-	current_rounds = 150
-	max_rounds = 150
+	current_rounds = 240
+	max_rounds = 240
 
 /obj/item/ammo_magazine/packet/p4570
 	name = "packet of .45-70"
@@ -258,11 +258,11 @@
 	max_rounds = 40
 
 /obj/item/ammo_magazine/packet/t25
-	name = "box of 10x26mm high-pressure"
-	desc = "A box containing 300 rounds of 10x26mm 'HP' caseless tuned for a smartgun."
+	name = "box of SG-25 high-pressure"
+	desc = "A box containing 300 SG-25 rounds for a smartgun."
 	icon_state = "box_t25"
 	default_ammo = /datum/ammo/bullet/rifle/t25
-	caliber = CALIBER_10X26_CASELESS
+	caliber = CALIBER_SG25
 	current_rounds = 300
 	max_rounds = 300
 
@@ -350,25 +350,25 @@
 	used_casings = 5
 
 /obj/item/ammo_magazine/packet/p10x20mm/ap
-	desc = "A packet containing 125 rounds of 10x20mm caseless."
+	desc = "A packet containing 240 rounds of 10x20mm caseless."
 	icon_state = "box_10x20mm_ap"
 	default_ammo = /datum/ammo/bullet/smg/ap
 
 /obj/item/ammo_magazine/packet/sg62
-	name = "box of 10x27mm"
-	desc = "A box containing 200 rounds of 10x27mm caseless."
+	name = "box of SG-62 rounds"
+	desc = "A box containing 200 rounds of SG-62 rounds."
 	icon_state = "box_sg62"
 	default_ammo = /datum/ammo/bullet/sg62
-	caliber = CALIBER_10X27_CASELESS
+	caliber = CALIBER_SG62
 	current_rounds = 200
 	max_rounds = 200
 
 /obj/item/ammo_magazine/packet/sg153
-	name = "box of 12.7mm Smart Magnum"
-	desc = "A box containing 25 rounds of 12.7mm spotting rifle rounds."
+	name = "box of SG-153 rounds"
+	desc = "A box containing 25 rounds of SG-153 spotting rifle rounds."
 	icon_state = "sg153"
 	default_ammo = /datum/ammo/bullet/sg153
-	caliber = CALIBER_12X7
+	caliber = CALIBER_SG153
 	current_rounds = 25
 	max_rounds = 25
 
@@ -390,21 +390,30 @@
 	icon_state_mini = "musket_sack_s"
 
 /obj/item/ammo_magazine/packet/p41ae
-    name = "packet of .41 AE"
-    desc = "A packet containing 160 rounds of .41 AE rounds."
-    caliber = CALIBER_41AE
-    icon_state = "41AE"
-    default_ammo = /datum/ammo/bullet/smg/heavy
-    w_class = WEIGHT_CLASS_SMALL
-    current_rounds = 165
-    max_rounds = 165
+	name = "packet of .41 AE"
+	desc = "A packet containing 160 rounds of .41 AE rounds."
+	caliber = CALIBER_41AE
+	icon_state = "41AE"
+	default_ammo = /datum/ammo/bullet/smg/heavy
+	w_class = WEIGHT_CLASS_SMALL
+	current_rounds = 165
+	max_rounds = 165
 
 /obj/item/ammo_magazine/packet/p41ae_squashhead
-    name = "packet of .41 AE squashhead"
-    desc = "A packet containing 160 rounds of .41 AE squashhead rounds."
-    caliber = CALIBER_41AE
-    icon_state = "41AE_squash"
-    default_ammo = /datum/ammo/bullet/smg/squash
-    w_class = WEIGHT_CLASS_SMALL
-    current_rounds = 165
-    max_rounds = 165
+	name = "packet of .41 AE squashhead"
+	desc = "A packet containing 160 rounds of .41 AE squashhead rounds."
+	caliber = CALIBER_41AE
+	icon_state = "41AE_squash"
+	default_ammo = /datum/ammo/bullet/smg/squash
+	w_class = WEIGHT_CLASS_SMALL
+	current_rounds = 165
+	max_rounds = 165
+
+/obj/item/ammo_magazine/packet/lok_guide_rounds
+	name = "Lok-0.5 Smart Rifle Ammo Box"
+	desc = "A box containing 144 rounds of lok guide rounds."
+	caliber = CALIBER_GUIDE_ROUNDS
+	icon_state = "lok_box"
+	default_ammo = /datum/ammo/bullet/rifle/lok_smart
+	current_rounds = 144
+	max_rounds = 144

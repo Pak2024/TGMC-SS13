@@ -6,6 +6,7 @@ GLOBAL_VAR(common_report) //Contains common part of roundend report
 /datum/game_mode
 	var/name = ""
 	var/config_tag = null
+	var/esc_menu_name = null
 	var/votable = TRUE
 	var/required_players = 0
 	var/maximum_players = INFINITY
@@ -128,7 +129,8 @@ GLOBAL_VAR(common_report) //Contains common part of roundend report
 	transfer_characters()
 	SSpoints.prepare_supply_packs_list(iscrashgamemode(src))
 	SSreqtorio.prepare_assembly_crafts_list()
-	SSpoints.dropship_points = 0
+	var/datum/map_config/ship_map_config = SSmapping.configs[SHIP_MAP]
+	SSpoints.dropship_points = ship_map_config?.starting_dropship_points || 0
 	SSpoints.supply_points[FACTION_TERRAGOV] = 0
 
 	for(var/hivenum in GLOB.hive_datums)
@@ -155,6 +157,8 @@ GLOBAL_VAR(common_report) //Contains common part of roundend report
 	if(round_type_flags & MODE_SILO_RESPAWN)
 		var/datum/hive_status/normal/HN = GLOB.hive_datums[XENO_HIVE_NORMAL]
 		HN.RegisterSignals(SSdcs, list(COMSIG_GLOB_OPEN_TIMED_SHUTTERS_LATE, COMSIG_GLOB_OPEN_SHUTTERS_EARLY), TYPE_PROC_REF(/datum/hive_status/normal, set_siloless_collapse_timer))
+	if(length(SSmapping.configs) && SSmapping.configs[SHIP_MAP] && esc_menu_name == null)
+		esc_menu_name = SSmapping.configs[SHIP_MAP].map_name
 
 /datum/game_mode/proc/new_player_topic(mob/new_player/NP, href, list/href_list)
 	return FALSE
@@ -296,10 +300,20 @@ GLOBAL_LIST_INIT(bioscan_locations, list(
 /datum/game_mode/proc/player_respawn(mob/respawnee)
 	respawnee.respawn()
 
+/datum/game_mode/proc/get_respawn_time(mob/respawnee)
+	if(!GLOB.respawn_allowed)
+		return -1
+	var/time = (GLOB.key_to_time_of_role_death[respawnee.key] + SSticker.mode?.respawn_time - world.time)
+	if(time <= 0)
+		return 0
+	return time2text(time, "mm:ss")
+
 /datum/game_mode/proc/grant_eord_respawn(datum/dcs, mob/source)
 	SIGNAL_HANDLER
 	add_verb(source, /mob/proc/eord_respawn)
 	add_verb(source, /mob/proc/eord_xeno_respawn)
+	if(isnewplayer(source))
+		INVOKE_ASYNC(src, PROC_REF(open_eord_menu), source)
 
 /datum/game_mode/proc/end_of_round_deathmatch()
 	RegisterSignal(SSdcs, COMSIG_GLOB_MOB_LOGIN, PROC_REF(grant_eord_respawn)) // New mobs can now respawn into EORD
@@ -316,6 +330,7 @@ GLOBAL_LIST_INIT(bioscan_locations, list(
 		add_verb(M, /mob/proc/eord_respawn)
 		add_verb(M, /mob/proc/eord_xeno_respawn)
 		if(isnewplayer(M))
+			open_eord_menu(M)
 			continue
 		if(!(M.client?.prefs?.be_special & BE_DEATHMATCH))
 			continue
@@ -491,6 +506,8 @@ GLOBAL_LIST_INIT(bioscan_locations, list(
 		parts += "[GLOB.round_statistics.psy_shields] number of times Warlocks used Psychic Shield."
 	if(GLOB.round_statistics.psy_shield_blasts)
 		parts += "[GLOB.round_statistics.psy_shield_blasts] number of times Warlocks detonated a Psychic Shield."
+	if(GLOB.round_statistics.transfusion_overheal)
+		parts += "[GLOB.round_statistics.transfusion_overheal] points of overhealing were given by Gorgers through Transfusion."
 	if(GLOB.round_statistics.points_from_mining)
 		parts += "[GLOB.round_statistics.points_from_mining] requisitions points gained from mining."
 	if(GLOB.round_statistics.points_from_towers)
@@ -637,7 +654,7 @@ GLOBAL_LIST_INIT(bioscan_locations, list(
 	job.on_late_spawn(player.new_character)
 	player.new_character.client?.init_verbs()
 	var/area/A = get_area(player.new_character)
-	deadchat_broadcast(span_game("has woken at [span_name("[A?.name]")]."), span_game("[span_name("[player.new_character.real_name]")] ([job.title])"), follow_target = player.new_character, message_type = DEADCHAT_ARRIVALRATTLE)
+	deadchat_broadcast(span_game("has woken at [span_name("[A?.name]")]."), span_game("[span_name(html_encode(player.new_character.real_name))] ([job.title])"), follow_target = player.new_character, message_type = DEADCHAT_ARRIVALRATTLE)
 	qdel(player)
 
 /datum/game_mode/proc/attempt_to_join_as_larva(mob/xeno_candidate)
