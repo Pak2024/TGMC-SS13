@@ -392,6 +392,7 @@
 
 ///Called just as an item is picked up (loc is not yet changed)
 /obj/item/proc/pickup(mob/user)
+	reset_item_motion()
 	item_flags |= IN_INVENTORY
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTEMPT_PICK_UP, user)
 

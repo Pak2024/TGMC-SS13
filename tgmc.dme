@@ -1533,6 +1533,7 @@
 #include "code\modules\ai\spawners\xeno.dm"
 #include "code\modules\ai\spawners\zombie.dm"
 #include "code\modules\animations\animation_library.dm"
+#include "code\modules\animations\item_motion.dm"
 #include "code\modules\antagonists\_common\antag_datum.dm"
 #include "code\modules\assembly\assembly.dm"
 #include "code\modules\assembly\helpers.dm"

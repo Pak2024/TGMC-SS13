@@ -195,7 +195,7 @@
 /obj/item/proc/on_thrown(mob/living/carbon/user, atom/target)
 	if((item_flags & ITEM_ABSTRACT) || HAS_TRAIT(src, TRAIT_NODROP))
 		return
-	user.dropItemToGround(src, TRUE)
+	user.dropItemToGround(src, TRUE, scatter = FALSE)
 	return src
 
 /mob/living/carbon/fire_act(burn_level, flame_color)

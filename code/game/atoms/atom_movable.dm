@@ -618,8 +618,12 @@
 	if(!targetted_throw)
 		target = get_turf_at_angle_ranged(origin, Get_Angle(origin, target), range)
 
+	var/obj/item/projectile_item = isitem(src) ? src : null
+	if(projectile_item)
+		projectile_item.reset_item_motion()
 	if(spin)
-		animation_spin(5, 1)
+		if(!projectile_item || !projectile_item.start_item_motion(target, range, speed, gravity))
+			animation_spin(5, 1)
 
 	set_throwing(TRUE)
 	src.thrower = thrower
@@ -710,8 +714,16 @@
 	//done throwing, either because it hit something or it finished moving
 	if(!originally_dir_locked)
 		atom_flags &= ~DIRLOCK
+	var/turf/landing
 	if(isobj(src) && (!failed_to_move && throwing))
-		throw_impact(get_turf(src), speed)
+		landing = get_turf(src)
+		throw_impact(landing, speed)
+	// Impact may consume, catch, or relocate the item.
+	if(!QDELETED(projectile_item) && projectile_item.item_motion)
+		if(landing && landing == loc && throwing && !anchored && isopenturf(landing) && !landing.density && !isspaceturf(landing) && get_gravity() > 0)
+			projectile_item.finish_item_motion(origin, speed)
+		else
+			projectile_item.reset_item_motion()
 	stop_throw(flying, original_layer)
 
 ///Clean up all throw vars
