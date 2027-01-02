@@ -154,3 +154,128 @@
 	lift = 3
 
 #undef ITEM_MOTION_TAG
+
+/datum/item_motion/rolling
+	travel = 12.5
+	rebound = 4.5
+	bounces = 3
+	spin_rate = 96
+	roll_per_pixel = 13
+	rock = 6
+
+/datum/item_motion/cylinder
+	travel = 10
+	rebound = 3
+	bounces = 2
+	spin_rate = 80
+	roll_per_pixel = 9
+	rock = 7
+
+/datum/item_motion/magazine
+	travel = 8.5
+	rebound = 3
+	bounces = 2
+	spin_rate = 85
+	roll_per_pixel = 6
+	rock = 5
+
+/datum/item_motion/helmet
+	travel = 7
+	rebound = 3
+	bounces = 2
+	spin_rate = 45
+	roll_per_pixel = 7
+	rock = 10
+
+/datum/item_motion/box
+	travel = 5
+	rebound = 1.5
+	spin_rate = 36
+	roll_per_pixel = 2
+
+/datum/item_motion/soft
+	travel = 2
+	bounces = 0
+	spin_rate = 35
+	roll_per_pixel = 0
+	rock = 0
+
+/datum/item_motion/soft/paper
+	travel = 4
+	spin_rate = 12
+	lift = 9
+
+/obj/item/explosive/grenade
+	motion_type = /datum/item_motion/rolling
+
+/obj/item/explosive/grenade/flare
+	motion_type = /datum/item_motion/cylinder
+
+/obj/item/reagent_containers/cup/bottle
+	motion_type = /datum/item_motion/cylinder
+
+/obj/item/reagent_containers/cup/glass/bottle
+	motion_type = /datum/item_motion/cylinder
+
+/obj/item/reagent_containers/cup/soda_cans
+	motion_type = /datum/item_motion/cylinder
+
+/obj/item/ammo_magazine
+	motion_type = /datum/item_motion/magazine
+
+/obj/item/weapon/gun/get_motion_type()
+	if(gun_skill_category == SKILL_HEAVY_WEAPONS || gun_skill_category == SKILL_SMARTGUN)
+		return /datum/item_motion/heavy
+	return ..()
+
+/obj/item/weapon/gun/launcher
+	motion_type = /datum/item_motion/heavy
+
+/obj/item/weapon/gun/grenade_launcher
+	motion_type = /datum/item_motion/heavy
+
+/obj/item/weapon/gun/rifle
+	motion_type = /datum/item_motion/long
+
+/obj/item/weapon/gun/pistol
+	motion_type = /datum/item_motion
+
+/obj/item/weapon/combat_knife
+	motion_type = /datum/item_motion/light
+
+/obj/item/tool
+	motion_type = /datum/item_motion
+
+/obj/item/storage/box
+	motion_type = /datum/item_motion/box
+
+/obj/item/storage/firstaid
+	motion_type = /datum/item_motion/box
+
+/obj/item/storage/backpack
+	motion_type = /datum/item_motion/soft
+
+/obj/item/clothing
+	motion_type = /datum/item_motion/soft
+
+/obj/item/clothing/head/helmet
+	motion_type = /datum/item_motion/helmet
+
+/obj/item/clothing/suit/armor
+	motion_type = /datum/item_motion/heavy
+
+/obj/item/paper
+	motion_type = /datum/item_motion/soft/paper
+
+// These items have their own movement or impact behaviour.
+/obj/item/clothing/mask/facehugger/get_motion_type()
+	return null
+
+/obj/item/explosive/grenade/spawnergrenade/smartdisc/get_motion_type()
+	return null
+
+/obj/item/weapon/twohanded/spear/get_motion_type()
+	return null
+
+/obj/item/reagent_containers/food/drinks/cans
+	motion_type = /datum/item_motion/cylinder
