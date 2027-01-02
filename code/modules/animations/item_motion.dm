@@ -112,6 +112,7 @@
 		animate(subject, tag = ITEM_MOTION_TAG, flags = i == 1 ? NONE : ANIMATION_CONTINUE, time = duration / frames, pixel_y = start_y + round(arc, 1), transform = pose(impact_angle * fraction))
 
 /datum/item_motion/proc/land(obj/item/subject, dx, dy, impulse, ejected = FALSE)
+	apply_surface(subject.loc)
 	var/distance = min(14, travel * impulse * randfloat(0.88, 1.12))
 	var/height = rebound * impulse
 	var/duration = 1.6 + distance * 0.33
@@ -295,3 +296,22 @@
 
 /obj/item/reagent_containers/food/drinks/cans
 	motion_type = /datum/item_motion/cylinder
+
+/// Modify only this landing. Metal decks use the unmodified profile.
+/datum/item_motion/proc/apply_surface(turf/floor)
+	if(iswater(floor))
+		travel *= 0.2
+		bounces = 0
+		rock = 0
+	else if(istype(floor, /turf/open/floor/plating/icefloor) || istype(floor, /turf/open/floor/plating/ground/ice))
+		travel *= 1.75
+	else if(istype(floor, /turf/open/floor/plating/ground/concrete) || istype(floor, /turf/open/floor/plating/ground/desertdam/asphalt))
+		travel *= 0.8
+		rebound *= 0.8
+	else if(istype(floor, /turf/open/ground/grass) || istype(floor, /turf/open/floor/grass) || istype(floor, /turf/open/floor/plating/ground/snow))
+		travel *= 0.35
+		bounces = 0
+		rock *= 0.3
+	else if(istype(floor, /turf/open/beach/sand) || istype(floor, /turf/open/floor/plating/ironsand) || istype(floor, /turf/open/floor/plating/ground))
+		travel *= 0.5
+		rebound *= 0.3
