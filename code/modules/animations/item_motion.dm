@@ -88,6 +88,7 @@
 	var/roll_per_pixel = 4
 	var/rock = 4
 	var/lift = 6
+	var/slide_delay = 0
 
 /datum/item_motion/New(obj/item/subject, dx)
 	start_x = subject.pixel_x
@@ -105,7 +106,7 @@
 	impact_angle = spin_rate * duration * randfloat(0.85, 1.15)
 	var/height = min(12, lift * sqrt(duration / (3 * max(gravity, 0.25))))
 	// Keep adjacent rotations below 180 degrees to avoid reversing mid-turn.
-	var/frames = max(2, CEILING(abs(impact_angle) / 120, 1))
+	var/frames = max(4, CEILING(abs(impact_angle) / 120, 1))
 	for(var/i in 1 to frames)
 		var/fraction = i / frames
 		var/arc = 4 * height * fraction * (1 - fraction)
@@ -115,16 +116,15 @@
 	apply_surface(subject.loc)
 	var/distance = min(14, travel * impulse * randfloat(0.88, 1.12))
 	var/height = rebound * impulse
-	var/duration = 1.6 + distance * 0.33
+	var/duration = 1.6 + distance * 0.33 + slide_delay
 	var/contact = ejected ? min(3, distance * 0.45) : 0
 	var/turn_angle = (distance - contact) * roll_per_pixel
-	// Short throws can finish within the same tick. Give the client a visible
-	// arc before contact instead of replacing the entire flight with the slide.
 	if(ejected)
 		subject.pixel_y = start_y + 8
 		animate(subject, tag = ITEM_MOTION_TAG, time = 0.7, easing = QUAD_EASING | EASE_OUT, pixel_x = start_x + round(dx * 2, 1), pixel_y = start_y + 10, transform = pose(impact_angle * 0.4))
 		animate(time = 1.2, easing = QUAD_EASING | EASE_IN, pixel_x = start_x + round(dx * contact, 1), pixel_y = start_y + round(dy * contact, 1), transform = pose(impact_angle))
 	else if(started == world.time)
+		// Preserve a short arc even when the entire throw fits in one tick.
 		animate(subject, tag = ITEM_MOTION_TAG, time = 0.6, pixel_y = start_y + round(lift * 0.6, 1), transform = pose(impact_angle * 0.5))
 		animate(time = 0.6, pixel_y = start_y, transform = pose(impact_angle))
 	else
@@ -219,8 +219,15 @@
 
 /datum/item_motion/soft/paper
 	travel = 4
-	spin_rate = 12
 	lift = 9
+
+// Paper flutters as it loses height instead of turning end over end.
+/datum/item_motion/soft/paper/fly(obj/item/subject, duration, gravity)
+	impact_angle = rand(-18, 18)
+	var/height = min(12, lift / sqrt(gravity))
+	animate(subject, tag = ITEM_MOTION_TAG, time = duration * 0.35, pixel_y = start_y + round(height, 1), transform = pose(24), easing = SINE_EASING | EASE_OUT)
+	animate(time = duration * 0.35, pixel_y = start_y + round(height * 0.65, 1), transform = pose(-22), easing = SINE_EASING)
+	animate(time = duration * 0.3, pixel_y = start_y, transform = pose(impact_angle), easing = SINE_EASING | EASE_IN)
 
 /obj/item/explosive/grenade
 	motion_type = /datum/item_motion/rolling
@@ -305,6 +312,7 @@
 		rock = 0
 	else if(istype(floor, /turf/open/floor/plating/icefloor) || istype(floor, /turf/open/floor/plating/ground/ice))
 		travel *= 1.75
+		slide_delay = 2
 	else if(istype(floor, /turf/open/floor/plating/ground/concrete) || istype(floor, /turf/open/floor/plating/ground/desertdam/asphalt))
 		travel *= 0.8
 		rebound *= 0.8
