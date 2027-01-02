@@ -1456,11 +1456,13 @@
 		if(user)
 			user.put_in_hands(mag)
 		else
-			mag.pixel_x = rand(-16, 16)
-			mag.pixel_y = rand(-16, 16)
-			mag.forceMove(get_turf(src))
+			var/turf/drop_turf = get_turf(src)
+			mag.forceMove(drop_turf)
 			if(gun_user) // sentries usually don't have a gun_user
 				SEND_SIGNAL(gun_user, COMSIG_MAGAZINE_DROP, mag)
+			// A magazine catcher may already have moved it into storage.
+			if(!QDELETED(mag) && mag.loc == drop_turf && isopenturf(drop_turf))
+				mag.animate_magazine_ejection(gun_user ? gun_user.dir : dir)
 	if(CHECK_BITFIELD(reciever_flags, AMMO_RECIEVER_ROTATES_CHAMBER))
 		chamber_items[chamber_items.Find(mag)] = null
 	else

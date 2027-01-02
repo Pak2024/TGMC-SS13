@@ -61,6 +61,17 @@
 	var/impulse = clamp(0.46 + 0.16 * speed + 0.05 * min(distance, 6), 0.55, 1.2)
 	item_motion.land(src, dx / distance, dy / distance, impulse)
 
+/obj/item/proc/animate_magazine_ejection(facing)
+	if(anchored || !isturf(loc) || isspaceturf(loc) || get_gravity() <= 0)
+		return
+	reset_item_motion()
+	var/angle = dir2angle(facing) + pick(-1, 1) * rand(48, 110)
+	var/dx = sin(angle)
+	var/dy = cos(angle)
+	item_motion = new /datum/item_motion/magazine(src, dx)
+	item_motion.impact_angle = rand(65, 205)
+	item_motion.land(src, dx, dy, randfloat(0.8, 1.25), ejected = TRUE)
+
 /// Distances in pixels, angles in degrees, times in deciseconds. No reference
 /// back to the item, no timers and no processing after queuing the animation.
 /datum/item_motion
@@ -100,14 +111,19 @@
 		var/arc = 4 * height * fraction * (1 - fraction)
 		animate(subject, tag = ITEM_MOTION_TAG, flags = i == 1 ? NONE : ANIMATION_CONTINUE, time = duration / frames, pixel_y = start_y + round(arc, 1), transform = pose(impact_angle * fraction))
 
-/datum/item_motion/proc/land(obj/item/subject, dx, dy, impulse)
+/datum/item_motion/proc/land(obj/item/subject, dx, dy, impulse, ejected = FALSE)
 	var/distance = min(14, travel * impulse * randfloat(0.88, 1.12))
 	var/height = rebound * impulse
 	var/duration = 1.6 + distance * 0.33
-	var/turn_angle = distance * roll_per_pixel
+	var/contact = ejected ? min(3, distance * 0.45) : 0
+	var/turn_angle = (distance - contact) * roll_per_pixel
 	// Short throws can finish within the same tick. Give the client a visible
 	// arc before contact instead of replacing the entire flight with the slide.
-	if(started == world.time)
+	if(ejected)
+		subject.pixel_y = start_y + 8
+		animate(subject, tag = ITEM_MOTION_TAG, time = 0.7, easing = QUAD_EASING | EASE_OUT, pixel_x = start_x + round(dx * 2, 1), pixel_y = start_y + 10, transform = pose(impact_angle * 0.4))
+		animate(time = 1.2, easing = QUAD_EASING | EASE_IN, pixel_x = start_x + round(dx * contact, 1), pixel_y = start_y + round(dy * contact, 1), transform = pose(impact_angle))
+	else if(started == world.time)
 		animate(subject, tag = ITEM_MOTION_TAG, time = 0.6, pixel_y = start_y + round(lift * 0.6, 1), transform = pose(impact_angle * 0.5))
 		animate(time = 0.6, pixel_y = start_y, transform = pose(impact_angle))
 	else
@@ -122,7 +138,7 @@
 		for(var/phase in 1 to 2)
 			elapsed += hop_time * 0.5
 			var/progress = 1 - (1 - elapsed / duration) ** 2
-			var/offset = distance * progress
+			var/offset = contact + (distance - contact) * progress
 			var/arc = phase == 1 ? height : 0
 			animate(time = hop_time * 0.5, pixel_x = start_x + round(dx * offset, 1), pixel_y = start_y + round(dy * offset + arc, 1), transform = pose(impact_angle + turn_angle * progress))
 		height *= 0.48
